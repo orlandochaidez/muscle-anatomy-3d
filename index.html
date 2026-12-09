@@ -40,9 +40,11 @@
   .iconbtn:active { transform: scale(0.94); }
   .iconbtn.active { background: #ff6b5e; border-color: #ff6b5e; color: #141a21; }
 
+  :root { --strip-h: calc(156px + env(safe-area-inset-bottom)); }
+
   /* ---------- view controls ---------- */
   #viewbar {
-    position: fixed; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom));
+    position: fixed; left: 0; right: 0; bottom: calc(var(--strip-h) + 10px);
     display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 20;
     pointer-events: none;
   }
@@ -77,7 +79,7 @@
 
   /* ---------- hint ---------- */
   #hint {
-    position: fixed; bottom: 104px; left: 50%;
+    position: fixed; bottom: calc(var(--strip-h) + 100px); left: 50%;
     transform: translateX(-50%); z-index: 15;
     font-size: 13px; color: rgba(232,237,242,0.65);
     background: rgba(10,14,19,0.6); padding: 8px 16px; border-radius: 999px;
@@ -174,6 +176,113 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   #loader p { font-size: 14px; color: #8b95a1; }
 
+  /* ---------- exercise preview strip ---------- */
+  #ex-strip {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    background: rgba(10,14,19,0.78); backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
+  }
+  #ex-strip-head {
+    display: flex; align-items: baseline; gap: 8px; padding: 0 14px;
+  }
+  #ex-strip-head .t {
+    font-size: 12px; font-weight: 800; letter-spacing: 1.2px;
+    text-transform: uppercase; color: #ff6b5e;
+  }
+  #ex-strip-head .s { font-size: 11px; color: #8b95a1; }
+  #ex-row {
+    display: flex; gap: 10px; overflow-x: auto;
+    padding: 8px 14px 2px; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  #ex-row::-webkit-scrollbar { display: none; }
+  .ex-card {
+    flex: 0 0 auto; width: 88px; height: 110px;
+    border-radius: 14px; overflow: hidden; position: relative;
+    border: 2px solid rgba(255,255,255,0.12); background: #141a21;
+    cursor: pointer; padding: 0; text-align: left;
+  }
+  .ex-card:active { transform: scale(0.96); }
+  .ex-card video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    pointer-events: none;
+  }
+  .ex-card .ex-name {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 16px 8px 6px; font-size: 11px; font-weight: 700; line-height: 1.25;
+    color: #e8edf2; background: linear-gradient(transparent, rgba(0,0,0,0.88));
+    pointer-events: none;
+  }
+  .ex-card.match {
+    border-color: #ff6b5e;
+    box-shadow: 0 0 0 2px rgba(255,107,94,0.45), 0 6px 18px rgba(0,0,0,0.5);
+  }
+  .ex-ghost {
+    flex: 0 0 auto; width: 88px; height: 110px; border-radius: 14px;
+    border: 2px dashed rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 10px;
+    font-size: 11px; font-weight: 600; line-height: 1.4; color: #8b95a1;
+  }
+
+  /* ---------- exercise player ---------- */
+  #ex-player {
+    position: fixed; inset: 0; z-index: 45;
+    background: rgba(5,8,11,0.94); backdrop-filter: blur(8px);
+    display: flex; flex-direction: column; align-items: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    padding: calc(max(12px, env(safe-area-inset-top)) + 6px) 18px calc(18px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  #ex-player.open { opacity: 1; pointer-events: auto; }
+  #ex-player-head {
+    width: 100%; max-width: 520px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  #ex-player-name { font-size: 24px; font-weight: 800; }
+  #ex-player-sub { font-size: 13px; color: #8b95a1; margin-top: 3px; }
+  #ex-player video {
+    width: min(78vw, 340px); aspect-ratio: 540 / 674;
+    max-height: 52vh; object-fit: cover;
+    border-radius: 18px; margin: 14px 0 12px;
+    border: 1px solid rgba(255,255,255,0.12); background: #141a21;
+  }
+  #ex-viewseg {
+    display: flex; border-radius: 999px; overflow: hidden;
+    background: rgba(20,28,38,0.9); border: 1px solid rgba(255,255,255,0.12);
+  }
+  #ex-chips {
+    width: 100%; max-width: 520px;
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px;
+  }
+  .ex-chip {
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,107,94,0.14); border: 1px solid rgba(255,107,94,0.5);
+    color: #ffb3a8; font-size: 13px; font-weight: 700;
+  }
+  .ex-chip:active { transform: scale(0.95); }
+  #ex-cues { width: 100%; max-width: 520px; margin-top: 8px; }
+  #ex-cues .cue {
+    font-size: 14px; line-height: 1.55; color: #c6cfd8;
+    padding: 7px 0 7px 22px; position: relative;
+  }
+  #ex-cues .cue::before {
+    content: ""; position: absolute; left: 2px; top: 14px;
+    width: 7px; height: 7px; border-radius: 50%; background: #ff6b5e;
+  }
+  .sheet-ex-btn {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 10px 12px; margin-bottom: 14px; border-radius: 14px;
+    background: rgba(255,107,94,0.12); border: 1px solid rgba(255,107,94,0.45);
+    color: #e8edf2; cursor: pointer; text-align: left;
+  }
+  .sheet-ex-btn:active { transform: scale(0.98); }
+  .sheet-ex-btn img { width: 40px; height: 50px; object-fit: cover; border-radius: 8px; }
+  .sheet-ex-btn .t { font-size: 15px; font-weight: 700; }
+  .sheet-ex-btn .s { font-size: 12px; color: #ffb3a8; margin-top: 2px; }
+  .sheet-ex-btn .play { margin-left: auto; font-size: 20px; color: #ff6b5e; }
+
   /* ---------- attribution ---------- */
   #credit {
     position: fixed; right: 12px; top: calc(max(12px, env(safe-area-inset-top)) + 54px);
@@ -209,6 +318,28 @@
 
 <div id="hint">Drag to spin &nbsp;&middot;&nbsp; Pinch to zoom &nbsp;&middot;&nbsp; Tap a muscle</div>
 
+<div id="ex-strip">
+  <div id="ex-strip-head"><span class="t">Exercises</span><span class="s">tap a preview to watch</span></div>
+  <div id="ex-row"></div>
+</div>
+
+<div id="ex-player">
+  <div id="ex-player-head">
+    <div>
+      <div id="ex-player-name"></div>
+      <div id="ex-player-sub"></div>
+    </div>
+    <button class="iconbtn" id="ex-player-close" title="Close">&#10005;</button>
+  </div>
+  <video id="ex-player-video" muted loop playsinline preload="none"></video>
+  <div id="ex-viewseg">
+    <button class="segbtn active" id="ex-view-back">Back view</button>
+    <button class="segbtn" id="ex-view-side">Side view</button>
+  </div>
+  <div id="ex-chips"></div>
+  <div id="ex-cues"></div>
+</div>
+
 <div id="sheet">
   <div id="sheet-handle"></div>
   <div id="sheet-head">
@@ -217,6 +348,7 @@
     <button id="sheet-close">&#10005;</button>
   </div>
   <div id="sheet-body">
+    <div id="sheet-exercises"></div>
     <div id="sheet-function"></div>
     <div class="sec-title">Stretches</div>
     <div id="sheet-stretches"></div>
@@ -405,10 +537,12 @@ Promise.all([
   const fitHeight = (size.y / 2) / Math.tan(halfFov);
   const fitWidth = (size.x / 2) / (Math.tan(halfFov) * camera.aspect);
   const dist = Math.max(fitHeight, fitWidth) * 1.28;
-  controls.target.copy(center);
+  // lift the body so its feet clear the exercise strip + view controls
+  const lift = size.y * 0.07;
+  controls.target.set(center.x, center.y + lift, center.z);
   homeView = {
-    pos: new THREE.Vector3(center.x, center.y + size.y * 0.02, center.z + dist),
-    target: center.clone()
+    pos: new THREE.Vector3(center.x, center.y + lift + size.y * 0.02, center.z + dist),
+    target: new THREE.Vector3(center.x, center.y + lift, center.z)
   };
   setView(homeView.pos, homeView.target, true);
   controls.update();
@@ -511,11 +645,12 @@ function pick(clientX, clientY) {
 
 function select(mesh, focus) {
   clearHighlights();
+  markExerciseMatches(mesh ? mesh.userData.key : null);
   if (!mesh) { closeSheet(); return; }
   selected = mesh;
   paint(mesh, SELECT_EMISSIVE, 0.55);
   const d = MUSCLE_DATA[mesh.userData.key];
-  if (d) openSheet(d);
+  if (d) openSheet(d, mesh.userData.key);
   if (focus) {
     const c = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
     setView(camera.position.clone(), c, false);
@@ -552,10 +687,20 @@ renderer.domElement.addEventListener('pointermove', (e) => {
 
 // ---- bottom sheet ----
 const sheet = document.getElementById('sheet');
-function openSheet(d) {
+function openSheet(d, key) {
   document.getElementById('sheet-region').textContent = d.region;
   document.getElementById('sheet-name').textContent = d.name;
   document.getElementById('sheet-function').textContent = d.function;
+  const exBox = document.getElementById('sheet-exercises');
+  exBox.innerHTML = '';
+  for (const ex of EXERCISES) {
+    if (!key || !ex.targets.includes(key)) continue;
+    const btn = document.createElement('button');
+    btn.className = 'sheet-ex-btn';
+    btn.innerHTML = `<img src="${ex.thumb}" alt=""><div><div class="t">${ex.name}</div><div class="s">Watch it work this muscle</div></div><div class="play">&#9654;</div>`;
+    btn.addEventListener('click', () => openPlayer(ex));
+    exBox.appendChild(btn);
+  }
   document.getElementById('sheet-stretches').innerHTML =
     d.stretches.map(s => `<div class="move"><div class="move-name">${s.name}</div><div class="move-how">${s.how}</div></div>`).join('');
   document.getElementById('sheet-workouts').innerHTML =
@@ -653,6 +798,160 @@ document.getElementById('btn-yoga').addEventListener('click', () => {
 });
 document.getElementById('btn-yoga-close').addEventListener('click', () => yogaOverlay.classList.remove('open'));
 yogaSearch.addEventListener('input', () => buildYoga(yogaSearch.value));
+
+// ---- exercise previews (pre-rendered loops of this same body) ----
+// One entry per exercise. targets = MUSCLE_DATA keys it works (strip highlight
+// + sheet button); chips = the subset shown as tappable muscle tags.
+const EXERCISES = [
+  {
+    id: 'seated-row',
+    name: 'Seated Cable Row',
+    sub: 'Back thickness · lats, traps, rhomboids',
+    thumb: 'exercises/seated-row-thumb.webp',
+    views: {
+      back: { webm: 'exercises/seated-row-back.webm', mp4: 'exercises/seated-row-back.mp4' },
+      side: { webm: 'exercises/seated-row-side.webm', mp4: 'exercises/seated-row-side.mp4' }
+    },
+    targets: ['latissimus_dorsi', 'trapezius', 'rhomboid_major', 'rhomboid_minor',
+              'teres_major', 'biceps_brachii', 'brachialis', 'deltoid'],
+    chips: ['latissimus_dorsi', 'trapezius', 'rhomboid_major', 'teres_major', 'biceps_brachii'],
+    cues: [
+      'Sit tall with feet flat on the plate and knees soft — a slight bend, never locked out.',
+      'Start with arms straight, shoulder blades reaching forward, back flat.',
+      'Pull the handle to your belly button, driving your elbows back past your ribs.',
+      'Squeeze your shoulder blades together for a beat, chest proud.',
+      'Return slowly until your arms are straight. No swinging, no rounding — if your lower back complains, lighten the weight.'
+    ]
+  }
+];
+
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const exRow = document.getElementById('ex-row');
+const exCards = []; // { ex, el, video, visible }
+function setVideoSources(video, view) {
+  video.innerHTML = '';
+  const w = document.createElement('source');
+  w.src = view.webm; w.type = 'video/webm';
+  const m = document.createElement('source');
+  m.src = view.mp4; m.type = 'video/mp4';
+  video.append(w, m);
+}
+function buildStrip() {
+  for (const ex of EXERCISES) {
+    const el = document.createElement('button');
+    el.className = 'ex-card';
+    el.setAttribute('aria-label', `Watch ${ex.name}`);
+    const video = document.createElement('video');
+    video.muted = true; video.loop = true; video.playsInline = true;
+    video.preload = 'none'; video.poster = ex.thumb;
+    video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
+    const name = document.createElement('div');
+    name.className = 'ex-name'; name.textContent = ex.name;
+    el.append(video, name);
+    el.addEventListener('click', () => openPlayer(ex));
+    exRow.appendChild(el);
+    exCards.push({ ex, el, video, visible: false, loaded: false });
+  }
+  const ghost = document.createElement('div');
+  ghost.className = 'ex-ghost';
+  ghost.textContent = 'More exercises soon';
+  exRow.appendChild(ghost);
+}
+function cardsBlocked() {
+  return document.hidden || sheet.classList.contains('open') ||
+    overlay.classList.contains('open') || yogaOverlay.classList.contains('open') ||
+    document.getElementById('ex-player').classList.contains('open');
+}
+function refreshCardPlayback() {
+  for (const c of exCards) {
+    if (c.visible && !cardsBlocked() && !REDUCED_MOTION) {
+      if (!c.loaded) { setVideoSources(c.video, c.ex.views.back); c.loaded = true; }
+      c.video.play().catch(() => {});
+    } else {
+      c.video.pause();
+    }
+  }
+}
+buildStrip();
+const cardObserver = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    const c = exCards.find(x => x.el === e.target);
+    if (c) c.visible = e.isIntersecting;
+  }
+  refreshCardPlayback();
+}, { threshold: 0.55 });
+for (const c of exCards) cardObserver.observe(c.el);
+document.addEventListener('visibilitychange', refreshCardPlayback);
+new MutationObserver(refreshCardPlayback).observe(sheet, { attributes: true, attributeFilter: ['class'] });
+new MutationObserver(refreshCardPlayback).observe(overlay, { attributes: true, attributeFilter: ['class'] });
+new MutationObserver(refreshCardPlayback).observe(yogaOverlay, { attributes: true, attributeFilter: ['class'] });
+
+function markExerciseMatches(key) {
+  for (const c of exCards) {
+    const hit = !!key && c.ex.targets.includes(key);
+    c.el.classList.toggle('match', hit);
+    if (hit) c.el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+}
+
+// ---- exercise player ----
+const exPlayer = document.getElementById('ex-player');
+const exVideo = document.getElementById('ex-player-video');
+let playerEx = null, playerView = 'back';
+function setPlayerView(view) {
+  playerView = view;
+  document.getElementById('ex-view-back').classList.toggle('active', view === 'back');
+  document.getElementById('ex-view-side').classList.toggle('active', view === 'side');
+  if (!playerEx) return;
+  setVideoSources(exVideo, playerEx.views[view]);
+  exVideo.poster = playerEx.thumb;
+  exVideo.load();
+  exVideo.play().catch(() => {});
+}
+function openPlayer(ex) {
+  playerEx = ex;
+  document.getElementById('ex-player-name').textContent = ex.name;
+  document.getElementById('ex-player-sub').textContent = ex.sub;
+  const chips = document.getElementById('ex-chips');
+  chips.innerHTML = '';
+  for (const key of ex.chips) {
+    const d = MUSCLE_DATA[key];
+    if (!d) continue;
+    const chip = document.createElement('button');
+    chip.className = 'ex-chip';
+    chip.textContent = d.name;
+    chip.addEventListener('click', () => {
+      closePlayer();
+      const wantDeep = d.layer === 'deep';
+      if ((currentLayer === 'deep') !== wantDeep) setLayer(wantDeep ? 'deep' : 'surface');
+      const mesh = muscleMeshes.find(m => m.userData.key === key);
+      select(mesh, true);
+    });
+    chips.appendChild(chip);
+  }
+  document.getElementById('ex-cues').innerHTML =
+    '<div class="sec-title">Form cues</div>' +
+    ex.cues.map(c => `<div class="cue">${c}</div>`).join('');
+  exPlayer.classList.add('open');
+  exPlayer.scrollTop = 0;
+  setPlayerView('back');
+  refreshCardPlayback();
+}
+function closePlayer() {
+  exPlayer.classList.remove('open');
+  exVideo.pause();
+  exVideo.removeAttribute('src');
+  exVideo.innerHTML = '';
+  exVideo.load();
+  playerEx = null;
+  refreshCardPlayback();
+}
+document.getElementById('ex-player-close').addEventListener('click', closePlayer);
+document.getElementById('ex-view-back').addEventListener('click', () => setPlayerView('back'));
+document.getElementById('ex-view-side').addEventListener('click', () => setPlayerView('side'));
+exVideo.addEventListener('click', () => {
+  if (exVideo.paused) exVideo.play().catch(() => {}); else exVideo.pause();
+});
 
 // ---- top / view buttons ----
 document.getElementById('btn-front').addEventListener('click', () => orbitTo(0));
