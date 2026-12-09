@@ -40,7 +40,8 @@
   .iconbtn:active { transform: scale(0.94); }
   .iconbtn.active { background: #ff6b5e; border-color: #ff6b5e; color: #141a21; }
 
-  :root { --strip-h: calc(156px + env(safe-area-inset-bottom)); }
+  :root { --strip-h: 0px; }
+  body.ex-on { --strip-h: calc(156px + env(safe-area-inset-bottom)); }
 
   /* ---------- view controls ---------- */
   #viewbar {
@@ -89,11 +90,12 @@
 
   /* ---------- bottom sheet ---------- */
   #sheet {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    position: fixed; left: 0; right: 0; bottom: var(--strip-h); z-index: 30;
+    transition: transform 0.32s cubic-bezier(0.32, 0.72, 0.35, 1), bottom 0.32s cubic-bezier(0.32, 0.72, 0.35, 1);
     max-height: 62vh;
     background: #10161d; border-top: 1px solid rgba(255,255,255,0.1);
     border-radius: 20px 20px 0 0;
-    transform: translateY(105%); transition: transform 0.32s cubic-bezier(0.32, 0.72, 0.35, 1);
+    transform: translateY(105%);
     display: flex; flex-direction: column;
     padding-bottom: env(safe-area-inset-bottom);
     box-shadow: 0 -12px 40px rgba(0,0,0,0.5);
@@ -179,10 +181,13 @@
   /* ---------- exercise preview strip ---------- */
   #ex-strip {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    transform: translateY(110%); transition: transform 0.32s cubic-bezier(0.32, 0.72, 0.35, 1);
     background: rgba(10,14,19,0.78); backdrop-filter: blur(10px);
     border-top: 1px solid rgba(255,255,255,0.1);
     padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
   }
+  body.ex-on #ex-strip { transform: translateY(0); }
+  body:not(.ex-on) #viewbar { bottom: calc(10px + env(safe-area-inset-bottom)); }
   #ex-strip-head {
     display: flex; align-items: baseline; gap: 8px; padding: 0 14px;
   }
@@ -536,10 +541,10 @@ Promise.all([
   const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
   const fitHeight = (size.y / 2) / Math.tan(halfFov);
   const fitWidth = (size.x / 2) / (Math.tan(halfFov) * camera.aspect);
-  const dist = Math.max(fitHeight, fitWidth) * 1.44;
+  const dist = Math.max(fitHeight, fitWidth) * 1.32;
   // aim below center so the body rides up-screen and its feet clear the
   // exercise strip + view controls at the bottom
-  const drop = size.y * 0.15;
+  const drop = size.y * 0.05;
   controls.target.set(center.x, center.y - drop, center.z);
   homeView = {
     pos: new THREE.Vector3(center.x, center.y - drop + size.y * 0.02, center.z + dist),
@@ -647,6 +652,8 @@ function pick(clientX, clientY) {
 function select(mesh, focus, faceMuscle) {
   clearHighlights();
   markExerciseMatches(mesh ? mesh.userData.key : null);
+  const hasEx = !!mesh && EXERCISES.some(ex => ex.targets.includes(mesh.userData.key));
+  document.body.classList.toggle('ex-on', hasEx);
   if (!mesh) { closeSheet(); return; }
   selected = mesh;
   paint(mesh, SELECT_EMISSIVE, 0.55);
@@ -861,10 +868,10 @@ const EXERCISES = [
     id: 'pushup',
     name: 'Push-Up',
     sub: 'Chest + triceps · bodyweight classic',
-    thumb: 'exercises/pushup-thumb.webp',
+    thumb: 'exercises/pushup-thumb.webp?v=2',
     views: {
-      primary: { label: 'Side view', webm: 'exercises/pushup-side.webm', mp4: 'exercises/pushup-side.mp4' },
-      secondary: { label: 'Front view', webm: 'exercises/pushup-front.webm', mp4: 'exercises/pushup-front.mp4' }
+      primary: { label: 'Side view', webm: 'exercises/pushup-side.webm?v=2', mp4: 'exercises/pushup-side.mp4?v=2' },
+      secondary: { label: 'Front view', webm: 'exercises/pushup-front.webm?v=2', mp4: 'exercises/pushup-front.mp4?v=2' }
     },
     targets: ['pectoralis_major', 'triceps_brachii', 'deltoid', 'serratus_anterior',
               'rectus_abdominis', 'external_oblique'],
@@ -881,10 +888,10 @@ const EXERCISES = [
     id: 'bench-press',
     name: 'Barbell Bench Press',
     sub: 'Chest strength · pecs, triceps, front delts',
-    thumb: 'exercises/bench-press-thumb.webp?v=2',
+    thumb: 'exercises/bench-press-thumb.webp?v=3',
     views: {
-      primary: { label: 'Front view', webm: 'exercises/bench-press-front.webm?v=2', mp4: 'exercises/bench-press-front.mp4?v=2' },
-      secondary: { label: 'Side view', webm: 'exercises/bench-press-side.webm?v=2', mp4: 'exercises/bench-press-side.mp4?v=2' }
+      primary: { label: 'Front view', webm: 'exercises/bench-press-front.webm?v=3', mp4: 'exercises/bench-press-front.mp4?v=3' },
+      secondary: { label: 'Side view', webm: 'exercises/bench-press-side.webm?v=3', mp4: 'exercises/bench-press-side.mp4?v=3' }
     },
     targets: ['pectoralis_major', 'triceps_brachii', 'deltoid', 'serratus_anterior'],
     chips: ['pectoralis_major', 'triceps_brachii', 'deltoid'],
@@ -973,7 +980,7 @@ function buildStrip() {
   exRow.appendChild(ghost);
 }
 function cardsBlocked() {
-  return document.hidden || sheet.classList.contains('open') ||
+  return document.hidden || !document.body.classList.contains('ex-on') ||
     overlay.classList.contains('open') || yogaOverlay.classList.contains('open') ||
     document.getElementById('ex-player').classList.contains('open');
 }
