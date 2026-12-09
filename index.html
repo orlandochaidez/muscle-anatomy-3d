@@ -536,13 +536,14 @@ Promise.all([
   const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
   const fitHeight = (size.y / 2) / Math.tan(halfFov);
   const fitWidth = (size.x / 2) / (Math.tan(halfFov) * camera.aspect);
-  const dist = Math.max(fitHeight, fitWidth) * 1.28;
-  // lift the body so its feet clear the exercise strip + view controls
-  const lift = size.y * 0.07;
-  controls.target.set(center.x, center.y + lift, center.z);
+  const dist = Math.max(fitHeight, fitWidth) * 1.36;
+  // aim below center so the body rides up-screen and its feet clear the
+  // exercise strip + view controls at the bottom
+  const drop = size.y * 0.13;
+  controls.target.set(center.x, center.y - drop, center.z);
   homeView = {
-    pos: new THREE.Vector3(center.x, center.y + lift + size.y * 0.02, center.z + dist),
-    target: new THREE.Vector3(center.x, center.y + lift, center.z)
+    pos: new THREE.Vector3(center.x, center.y - drop + size.y * 0.02, center.z + dist),
+    target: new THREE.Vector3(center.x, center.y - drop, center.z)
   };
   setView(homeView.pos, homeView.target, true);
   controls.update();
@@ -643,7 +644,7 @@ function pick(clientX, clientY) {
   return hits.length ? hits[0].object : null;
 }
 
-function select(mesh, focus) {
+function select(mesh, focus, faceMuscle) {
   clearHighlights();
   markExerciseMatches(mesh ? mesh.userData.key : null);
   if (!mesh) { closeSheet(); return; }
@@ -653,7 +654,20 @@ function select(mesh, focus) {
   if (d) openSheet(d, mesh.userData.key);
   if (focus) {
     const c = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
-    setView(camera.position.clone(), c, false);
+    if (faceMuscle) {
+      // programmatic pick (chip/list): swing the camera around to the side
+      // of the body the muscle actually lives on, keeping distance + height
+      const dist = camera.position.distanceTo(controls.target);
+      const az = Math.atan2(c.x, c.z);
+      const pos = new THREE.Vector3(
+        c.x + dist * Math.sin(az),
+        c.y + (camera.position.y - controls.target.y),
+        c.z + dist * Math.cos(az)
+      );
+      setView(pos, c, false);
+    } else {
+      setView(camera.position.clone(), c, false);
+    }
   }
   hideHint();
 }
@@ -737,7 +751,7 @@ function buildList(filter = '') {
         const wantDeep = d.layer === 'deep';
         if ((currentLayer === 'deep') !== wantDeep) setLayer(wantDeep ? 'deep' : 'surface');
         const mesh = muscleMeshes.find(m => m.userData.key === keyName);
-        select(mesh, true);
+        select(mesh, true, true);
       });
       listItems.appendChild(el);
     }
@@ -775,7 +789,7 @@ function buildYoga(filter = '') {
       const wantDeep = d.layer === 'deep';
       if ((currentLayer === 'deep') !== wantDeep) setLayer(wantDeep ? 'deep' : 'surface');
       const mesh = muscleMeshes.find(m => m.userData.key === keyName);
-      select(mesh, true);
+      select(mesh, true, true);
     });
     yogaItems.appendChild(h);
     for (const s of stretches) {
@@ -925,7 +939,7 @@ function openPlayer(ex) {
       const wantDeep = d.layer === 'deep';
       if ((currentLayer === 'deep') !== wantDeep) setLayer(wantDeep ? 'deep' : 'surface');
       const mesh = muscleMeshes.find(m => m.userData.key === key);
-      select(mesh, true);
+      select(mesh, true, true);
     });
     chips.appendChild(chip);
   }
