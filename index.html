@@ -333,8 +333,8 @@
   </div>
   <video id="ex-player-video" muted loop playsinline preload="none"></video>
   <div id="ex-viewseg">
-    <button class="segbtn active" id="ex-view-back">Back view</button>
-    <button class="segbtn" id="ex-view-side">Side view</button>
+    <button class="segbtn active" id="ex-view-primary">Back view</button>
+    <button class="segbtn" id="ex-view-secondary">Side view</button>
   </div>
   <div id="ex-chips"></div>
   <div id="ex-cues"></div>
@@ -823,8 +823,8 @@ const EXERCISES = [
     sub: 'Back thickness · lats, traps, rhomboids',
     thumb: 'exercises/seated-row-thumb.webp',
     views: {
-      back: { webm: 'exercises/seated-row-back.webm', mp4: 'exercises/seated-row-back.mp4' },
-      side: { webm: 'exercises/seated-row-side.webm', mp4: 'exercises/seated-row-side.mp4' }
+      primary: { label: 'Back view', webm: 'exercises/seated-row-back.webm', mp4: 'exercises/seated-row-back.mp4' },
+      secondary: { label: 'Side view', webm: 'exercises/seated-row-side.webm', mp4: 'exercises/seated-row-side.mp4' }
     },
     targets: ['latissimus_dorsi', 'trapezius', 'rhomboid_major', 'rhomboid_minor',
               'teres_major', 'biceps_brachii', 'brachialis', 'deltoid'],
@@ -843,8 +843,8 @@ const EXERCISES = [
     sub: 'Back width · lats, teres major, biceps',
     thumb: 'exercises/lat-pulldown-thumb.webp',
     views: {
-      back: { webm: 'exercises/lat-pulldown-back.webm', mp4: 'exercises/lat-pulldown-back.mp4' },
-      side: { webm: 'exercises/lat-pulldown-side.webm', mp4: 'exercises/lat-pulldown-side.mp4' }
+      primary: { label: 'Back view', webm: 'exercises/lat-pulldown-back.webm', mp4: 'exercises/lat-pulldown-back.mp4' },
+      secondary: { label: 'Side view', webm: 'exercises/lat-pulldown-side.webm', mp4: 'exercises/lat-pulldown-side.mp4' }
     },
     targets: ['latissimus_dorsi', 'teres_major', 'rhomboid_major', 'rhomboid_minor',
               'trapezius', 'biceps_brachii', 'brachialis', 'deltoid', 'pectoralis_major'],
@@ -855,6 +855,45 @@ const EXERCISES = [
       'Pull your elbows down to your ribs, bar to your upper chest. Think elbows, not hands.',
       'Chest tall, slight lean back, squeeze your shoulder blades down and together for a beat.',
       'Let the bar rise slowly to a full stretch. No swinging or yanking — if you have to heave, lighten the weight.'
+    ]
+  },
+  {
+    id: 'pushup',
+    name: 'Push-Up',
+    sub: 'Chest + triceps · bodyweight classic',
+    thumb: 'exercises/pushup-thumb.webp',
+    views: {
+      primary: { label: 'Side view', webm: 'exercises/pushup-side.webm', mp4: 'exercises/pushup-side.mp4' },
+      secondary: { label: 'Front view', webm: 'exercises/pushup-front.webm', mp4: 'exercises/pushup-front.mp4' }
+    },
+    targets: ['pectoralis_major', 'triceps_brachii', 'deltoid', 'serratus_anterior',
+              'rectus_abdominis', 'external_oblique'],
+    chips: ['pectoralis_major', 'triceps_brachii', 'deltoid', 'serratus_anterior'],
+    cues: [
+      'Hands under your shoulders, fingers spread, body in one straight line head to heels.',
+      'Brace your core and squeeze your glutes — no sagging hips, no piking up.',
+      'Lower with elbows about 45 degrees from your body, chest to just above the floor.',
+      'Press the floor away until arms are straight, shoulder blades spreading at the top.',
+      'Too hard? Drop to your knees or elevate your hands. Form first, reps second.'
+    ]
+  },
+  {
+    id: 'bench-press',
+    name: 'Barbell Bench Press',
+    sub: 'Chest strength · pecs, triceps, front delts',
+    thumb: 'exercises/bench-press-thumb.webp',
+    views: {
+      primary: { label: 'Front view', webm: 'exercises/bench-press-front.webm', mp4: 'exercises/bench-press-front.mp4' },
+      secondary: { label: 'Side view', webm: 'exercises/bench-press-side.webm', mp4: 'exercises/bench-press-side.mp4' }
+    },
+    targets: ['pectoralis_major', 'triceps_brachii', 'deltoid', 'serratus_anterior'],
+    chips: ['pectoralis_major', 'triceps_brachii', 'deltoid'],
+    cues: [
+      'Eyes under the bar, shoulder blades pinched into the bench, feet planted hard.',
+      'Grip just outside shoulder width, wrists straight, bar over your mid-chest.',
+      'Lower the bar to your sternum with elbows about 45-75 degrees — no bouncing.',
+      'Press up and slightly back toward the rack, driving your feet into the floor.',
+      'Use a spotter or safety arms for heavy sets. No spotter, no max attempts.'
     ]
   }
 ];
@@ -899,7 +938,7 @@ function cardsBlocked() {
 function refreshCardPlayback() {
   for (const c of exCards) {
     if (c.visible && !cardsBlocked() && !REDUCED_MOTION) {
-      if (!c.loaded) { setVideoSources(c.video, c.ex.views.back); c.loaded = true; }
+      if (!c.loaded) { setVideoSources(c.video, c.ex.views.primary); c.loaded = true; }
       c.video.play().catch(() => {});
     } else {
       c.video.pause();
@@ -931,11 +970,11 @@ function markExerciseMatches(key) {
 // ---- exercise player ----
 const exPlayer = document.getElementById('ex-player');
 const exVideo = document.getElementById('ex-player-video');
-let playerEx = null, playerView = 'back';
+let playerEx = null, playerView = 'primary';
 function setPlayerView(view) {
   playerView = view;
-  document.getElementById('ex-view-back').classList.toggle('active', view === 'back');
-  document.getElementById('ex-view-side').classList.toggle('active', view === 'side');
+  document.getElementById('ex-view-primary').classList.toggle('active', view === 'primary');
+  document.getElementById('ex-view-secondary').classList.toggle('active', view === 'secondary');
   if (!playerEx) return;
   setVideoSources(exVideo, playerEx.views[view]);
   exVideo.poster = playerEx.thumb;
@@ -968,7 +1007,9 @@ function openPlayer(ex) {
     ex.cues.map(c => `<div class="cue">${c}</div>`).join('');
   exPlayer.classList.add('open');
   exPlayer.scrollTop = 0;
-  setPlayerView('back');
+  document.getElementById('ex-view-primary').textContent = ex.views.primary.label;
+  document.getElementById('ex-view-secondary').textContent = ex.views.secondary.label;
+  setPlayerView('primary');
   refreshCardPlayback();
 }
 function closePlayer() {
@@ -981,8 +1022,8 @@ function closePlayer() {
   refreshCardPlayback();
 }
 document.getElementById('ex-player-close').addEventListener('click', closePlayer);
-document.getElementById('ex-view-back').addEventListener('click', () => setPlayerView('back'));
-document.getElementById('ex-view-side').addEventListener('click', () => setPlayerView('side'));
+document.getElementById('ex-view-primary').addEventListener('click', () => setPlayerView('primary'));
+document.getElementById('ex-view-secondary').addEventListener('click', () => setPlayerView('secondary'));
 exVideo.addEventListener('click', () => {
   if (exVideo.paused) exVideo.play().catch(() => {}); else exVideo.pause();
 });
