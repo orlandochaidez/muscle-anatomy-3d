@@ -536,10 +536,10 @@ Promise.all([
   const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
   const fitHeight = (size.y / 2) / Math.tan(halfFov);
   const fitWidth = (size.x / 2) / (Math.tan(halfFov) * camera.aspect);
-  const dist = Math.max(fitHeight, fitWidth) * 1.36;
+  const dist = Math.max(fitHeight, fitWidth) * 1.44;
   // aim below center so the body rides up-screen and its feet clear the
   // exercise strip + view controls at the bottom
-  const drop = size.y * 0.13;
+  const drop = size.y * 0.15;
   controls.target.set(center.x, center.y - drop, center.z);
   homeView = {
     pos: new THREE.Vector3(center.x, center.y - drop + size.y * 0.02, center.z + dist),
@@ -981,6 +981,7 @@ function hideHint() {
   if (hintHidden) return; hintHidden = true;
   document.getElementById('hint').style.opacity = '0';
 }
+setTimeout(hideHint, 7000);
 
 // ---- resize + loop ----
 window.addEventListener('resize', () => {
