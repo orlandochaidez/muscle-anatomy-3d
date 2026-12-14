@@ -557,7 +557,7 @@ const MUSCLE_DATA = {
   supraspinatus: {
     name: "Supraspinatus",
     region: "Shoulders",
-    layer: "deep",
+    layer: "surface",
     function: "One of the four rotator cuff muscles, tucked under the trap on top of the shoulder blade. Kicks off every overhead lift you do.",
     stretches: [
       { name: "Cross-body shoulder stretch", how: "Pull one arm across your chest and hold 30 seconds per side. Keep the shoulder pulled down away from your ear." },
@@ -571,7 +571,7 @@ const MUSCLE_DATA = {
   infraspinatus: {
     name: "Infraspinatus",
     region: "Shoulders",
-    layer: "deep",
+    layer: "surface",
     function: "Rotator cuff muscle covering the back of the shoulder blade. Rotates your arm outward — critical for healthy pressing and throwing.",
     stretches: [
       { name: "Cross-body posterior stretch", how: "Pull your arm across your body at shoulder height and hold 30 seconds per side to open the back of the shoulder." },
@@ -585,7 +585,7 @@ const MUSCLE_DATA = {
   teres_major: {
     name: "Teres Major",
     region: "Back",
-    layer: "deep",
+    layer: "surface",
     function: "The lat's little helper — pulls your arm down and back from just below the shoulder joint. Big in pull-ups and rows.",
     stretches: [
       { name: "Overhead lat stretch", how: "Grab a doorframe overhead with one hand and lean away, feeling the stretch from armpit down your side. 30 seconds per side." },
@@ -599,7 +599,7 @@ const MUSCLE_DATA = {
   teres_minor: {
     name: "Teres Minor",
     region: "Shoulders",
-    layer: "deep",
+    layer: "surface",
     function: "The smallest rotator cuff muscle. Helps rotate the arm outward and keeps the shoulder joint snug in its socket.",
     stretches: [
       { name: "Cross-body stretch", how: "Pull one arm across your chest at shoulder height, holding 30 seconds per side." },
