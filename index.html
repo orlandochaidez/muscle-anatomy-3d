@@ -1152,7 +1152,17 @@ const BUILD_PRESETS = {
   unit:       { overall: 0.95, indiv: { biceps_brachii: 0.35, triceps_brachii: 0.3, pectoralis_major: 0.35, latissimus_dorsi: 0.35, deltoid: 0.3, trapezius: 0.3, rectus_femoris: 0.3, vastus_lateralis: 0.3, gastrocnemius: 0.25 } },
   reset:      { overall: 0,    indiv: {} }
 };
+// Orlando QA Dec 14: delts + glutes went pointy / grew past the hips and
+// overlapped at the midline past Jacked. Shape their displacement: cap
+// upward growth, stop medial growth crossing center, smooth the field.
+const MORPH_SHAPE = {
+  deltoid:         { weight: 0.8,  up: 0.35, medial: 1.0,  smooth: 5 },
+  gluteus_maximus: { weight: 0.75, up: 0.18, medial: 0.2,  smooth: 4 },
+  gluteus_medius:  { weight: 0.8,  up: 0.3,  medial: 0.4,  smooth: 3 },
+  gluteus_minimus: { weight: 0.8,  up: 0.3,  medial: 0.4,  smooth: 3 }
+};
 function buildWeight(key) {
+  if (MORPH_SHAPE[key]) return MORPH_SHAPE[key].weight;
   const d = MUSCLE_DATA[key];
   if (!d) return 0.7;
   if (d.region === 'Neck') return 0.25;
@@ -1212,6 +1222,38 @@ function prepMorph(mesh) {
       disp[i * 3]     = (x - (cx + ax * p)) * profile;
       disp[i * 3 + 1] = (y - (cy + ay * p)) * profile;
       disp[i * 3 + 2] = (z - (cz + az * p)) * profile;
+    }
+  }
+  const shape = MORPH_SHAPE[mesh.userData.key];
+  if (shape) {
+    for (let i = 0; i < n; i++) {
+      const x = orig[i * 3];
+      if (disp[i * 3 + 1] > 0) disp[i * 3 + 1] *= shape.up;
+      // medial = displacement toward the midline (sign opposite the side)
+      if (x !== 0 && Math.sign(disp[i * 3]) === -Math.sign(x)) disp[i * 3] *= shape.medial;
+    }
+    // smooth the displacement field over mesh neighbors so growth rounds
+    // off instead of spiking at the cap / top edge
+    const idx = mesh.geometry.index ? mesh.geometry.index.array : null;
+    if (idx) {
+      for (let pass = 0; pass < shape.smooth; pass++) {
+        const acc = new Float32Array(disp.length);
+        const cnt = new Float32Array(n);
+        for (let t = 0; t < idx.length; t += 3) {
+          const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+          for (const [u, v] of [[a, b], [a, c], [b, a], [b, c], [c, a], [c, b]]) {
+            acc[u * 3] += disp[v * 3]; acc[u * 3 + 1] += disp[v * 3 + 1]; acc[u * 3 + 2] += disp[v * 3 + 2];
+            cnt[u]++;
+          }
+        }
+        for (let i = 0; i < n; i++) {
+          if (!cnt[i]) continue;
+          for (let k = 0; k < 3; k++) {
+            const j = i * 3 + k;
+            disp[j] = disp[j] * 0.45 + (acc[j] / cnt[i]) * 0.55;
+          }
+        }
+      }
     }
   }
   mesh.userData.morph = { orig, disp };
