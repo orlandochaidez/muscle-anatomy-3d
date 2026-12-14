@@ -60,11 +60,10 @@
   .iconbtn.active { background: #ff6b5e; border-color: #ff6b5e; color: #141a21; }
 
   :root { --strip-h: 0px; }
-  body.ex-on { --strip-h: calc(156px + env(safe-area-inset-bottom)); }
 
   /* ---------- view controls ---------- */
   #viewbar {
-    position: fixed; left: 0; right: 0; bottom: calc(var(--strip-h) + 10px);
+    position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom));
     display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 20;
     pointer-events: none;
   }
@@ -99,7 +98,7 @@
 
   /* ---------- hint ---------- */
   #hint {
-    position: fixed; bottom: calc(var(--strip-h) + 100px); left: 50%;
+    position: fixed; bottom: calc(100px + env(safe-area-inset-bottom)); left: 50%;
     transform: translateX(-50%); z-index: 15;
     font-size: 13px; color: rgba(232,237,242,0.65);
     background: rgba(10,14,19,0.6); padding: 8px 16px; border-radius: 999px;
@@ -109,7 +108,7 @@
 
   /* ---------- bottom sheet ---------- */
   #sheet {
-    position: fixed; left: 0; right: 0; bottom: var(--strip-h); z-index: 30;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     transition: transform 0.32s cubic-bezier(0.32, 0.72, 0.35, 1), bottom 0.32s cubic-bezier(0.32, 0.72, 0.35, 1);
     max-height: 62vh;
     background: #10161d; border-top: 1px solid rgba(255,255,255,0.1);
@@ -197,30 +196,21 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   #loader p { font-size: 14px; color: #5a6a78; }
 
-  /* ---------- exercise preview strip ---------- */
-  #ex-strip {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    transform: translateY(110%); transition: transform 0.32s cubic-bezier(0.32, 0.72, 0.35, 1);
-    background: rgba(10,14,19,0.78); backdrop-filter: blur(10px);
-    border-top: 1px solid rgba(255,255,255,0.1);
-    padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
+  /* ---------- accordion sheet sections ---------- */
+  .acc { border-top: 1px solid rgba(255,255,255,0.08); }
+  .acc-head {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 15px 2px; border: none; background: transparent; cursor: pointer;
+    color: #e8edf2; font-size: 16px; font-weight: 800; text-align: left;
   }
-  body.ex-on #ex-strip { transform: translateY(0); }
-  body:not(.ex-on) #viewbar { bottom: calc(10px + env(safe-area-inset-bottom)); }
-  #ex-strip-head {
-    display: flex; align-items: baseline; gap: 8px; padding: 0 14px;
-  }
-  #ex-strip-head .t {
-    font-size: 12px; font-weight: 800; letter-spacing: 1.2px;
-    text-transform: uppercase; color: #ff6b5e;
-  }
-  #ex-strip-head .s { font-size: 11px; color: #8b95a1; }
-  #ex-row {
-    display: flex; gap: 10px; overflow-x: auto;
-    padding: 8px 14px 2px; scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  #ex-row::-webkit-scrollbar { display: none; }
+  .acc-head .ai { font-size: 18px; width: 24px; text-align: center; }
+  .acc-head .cnt { font-size: 13px; font-weight: 700; color: #8b95a1; }
+  .acc-head .chev { margin-left: auto; color: #ff6b5e; font-size: 18px; transition: transform 0.25s; }
+  .acc.open .acc-head .chev { transform: rotate(90deg); }
+  .acc-body { display: none; padding: 2px 0 14px; }
+  .acc.open .acc-body { display: block; }
+  .acc-cards { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none; }
+  .acc-cards::-webkit-scrollbar { display: none; }
   .ex-card {
     flex: 0 0 auto; width: 88px; height: 110px;
     border-radius: 14px; overflow: hidden; position: relative;
@@ -385,11 +375,6 @@
 
 <div id="hint">Drag to spin &nbsp;&middot;&nbsp; Pinch to zoom &nbsp;&middot;&nbsp; Tap a muscle</div>
 
-<div id="ex-strip">
-  <div id="ex-strip-head"><span class="t">Exercises</span><span class="s">tap a preview to watch</span></div>
-  <div id="ex-row"></div>
-</div>
-
 <div id="ex-player">
   <div id="ex-player-head">
     <div>
@@ -434,12 +419,8 @@
     <button id="sheet-close">&#10005;</button>
   </div>
   <div id="sheet-body">
-    <div id="sheet-exercises"></div>
     <div id="sheet-function"></div>
-    <div class="sec-title">Stretches</div>
-    <div id="sheet-stretches"></div>
-    <div class="sec-title">Workouts</div>
-    <div id="sheet-workouts"></div>
+    <div id="sheet-acc"></div>
   </div>
 </div>
 
@@ -734,9 +715,6 @@ function pick(clientX, clientY) {
 function select(mesh, focus, faceMuscle) {
   if (buildOn) { buildPick(mesh); return; }
   clearHighlights();
-  markExerciseMatches(mesh ? mesh.userData.key : null);
-  const hasEx = !!mesh && EXERCISES.some(ex => ex.targets.includes(mesh.userData.key));
-  document.body.classList.toggle('ex-on', hasEx);
   if (!mesh) { closeSheet(); return; }
   selected = mesh;
   paint(mesh, SELECT_EMISSIVE, 0.55);
@@ -791,28 +769,77 @@ renderer.domElement.addEventListener('pointermove', (e) => {
 
 // ---- bottom sheet ----
 const sheet = document.getElementById('sheet');
+let accVideos = []; // preview card videos in the open sheet
+function pauseAccVideos() { for (const v of accVideos) v.pause(); }
+function playAccVideos() {
+  if (REDUCED_MOTION) return;
+  for (const v of accVideos) {
+    if (!v.dataset.loaded) {
+      const ex = EXERCISES.find(e => e.id === v.dataset.exid);
+      if (ex) { setVideoSources(v, ex.views.primary); v.dataset.loaded = '1'; }
+    }
+    v.play().catch(() => {});
+  }
+}
+function accSection(icon, label, count, buildBody, onToggle) {
+  const wrap = document.createElement('div');
+  wrap.className = 'acc';
+  const head = document.createElement('button');
+  head.className = 'acc-head';
+  head.innerHTML = `<span class="ai">${icon}</span>${label}<span class="cnt">${count}</span><span class="chev">&#8250;</span>`;
+  const body = document.createElement('div');
+  body.className = 'acc-body';
+  buildBody(body);
+  head.addEventListener('click', () => {
+    const open = wrap.classList.toggle('open');
+    if (onToggle) onToggle(open);
+  });
+  wrap.append(head, body);
+  return wrap;
+}
 function openSheet(d, key) {
   document.getElementById('sheet-region').textContent = d.region;
   document.getElementById('sheet-name').textContent = d.name;
   document.getElementById('sheet-function').textContent = d.function;
-  const exBox = document.getElementById('sheet-exercises');
-  exBox.innerHTML = '';
-  for (const ex of EXERCISES) {
-    if (!key || !ex.targets.includes(key)) continue;
-    const btn = document.createElement('button');
-    btn.className = 'sheet-ex-btn';
-    btn.innerHTML = `<img src="${ex.thumb}" alt=""><div><div class="t">${ex.name}</div><div class="s">Watch it work this muscle</div></div><div class="play">&#9654;</div>`;
-    btn.addEventListener('click', () => openPlayer(ex));
-    exBox.appendChild(btn);
+  accVideos = [];
+  const acc = document.getElementById('sheet-acc');
+  acc.innerHTML = '';
+  const previews = EXERCISES.filter(ex => key && ex.targets.includes(key));
+  if (previews.length) {
+    acc.appendChild(accSection('&#9654;&#65038;', 'Exercises', previews.length, (body) => {
+      const row = document.createElement('div');
+      row.className = 'acc-cards';
+      for (const ex of previews) {
+        const el = document.createElement('button');
+        el.className = 'ex-card match';
+        el.setAttribute('aria-label', `Watch ${ex.name}`);
+        const video = document.createElement('video');
+        video.muted = true; video.loop = true; video.playsInline = true;
+        video.preload = 'none'; video.poster = ex.thumb;
+        video.dataset.exid = ex.id;
+        video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
+        const name = document.createElement('div');
+        name.className = 'ex-name'; name.textContent = ex.name;
+        el.append(video, name);
+        el.addEventListener('click', () => openPlayer(ex));
+        row.appendChild(el);
+        accVideos.push(video);
+      }
+      body.appendChild(row);
+    }, (open) => { if (open) playAccVideos(); else pauseAccVideos(); }));
   }
-  document.getElementById('sheet-stretches').innerHTML =
-    d.stretches.map(s => `<div class="move"><div class="move-name">${s.name}</div><div class="move-how">${s.how}</div></div>`).join('');
-  document.getElementById('sheet-workouts').innerHTML =
-    d.workouts.map(w => `<div class="move"><div class="move-name">${w.name}</div><div class="move-how">${w.how}</div></div>`).join('');
+  acc.appendChild(accSection('&#128583;', 'Stretches', d.stretches.length, (body) => {
+    body.innerHTML = d.stretches.map(s =>
+      `<div class="move"><div class="move-name">${s.name}</div><div class="move-how">${s.how}</div></div>`).join('');
+  }));
+  acc.appendChild(accSection('&#127947;&#65038;', 'Workouts', d.workouts.length, (body) => {
+    body.innerHTML = d.workouts.map(w =>
+      `<div class="move"><div class="move-name">${w.name}</div><div class="move-how">${w.how}</div></div>`).join('');
+  }));
   document.getElementById('sheet-body').scrollTop = 0;
   sheet.classList.add('open');
 }
-function closeSheet() { sheet.classList.remove('open'); }
+function closeSheet() { sheet.classList.remove('open'); pauseAccVideos(); }
 document.getElementById('sheet-close').addEventListener('click', () => select(null));
 
 // ---- muscle list ----
@@ -1031,8 +1058,6 @@ const EXERCISES = [
 ];
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const exRow = document.getElementById('ex-row');
-const exCards = []; // { ex, el, video, visible }
 function setVideoSources(video, view) {
   video.innerHTML = '';
   const w = document.createElement('source');
@@ -1041,63 +1066,7 @@ function setVideoSources(video, view) {
   m.src = view.mp4; m.type = 'video/mp4';
   video.append(w, m);
 }
-function buildStrip() {
-  for (const ex of EXERCISES) {
-    const el = document.createElement('button');
-    el.className = 'ex-card';
-    el.setAttribute('aria-label', `Watch ${ex.name}`);
-    const video = document.createElement('video');
-    video.muted = true; video.loop = true; video.playsInline = true;
-    video.preload = 'none'; video.poster = ex.thumb;
-    video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
-    const name = document.createElement('div');
-    name.className = 'ex-name'; name.textContent = ex.name;
-    el.append(video, name);
-    el.addEventListener('click', () => openPlayer(ex));
-    exRow.appendChild(el);
-    exCards.push({ ex, el, video, visible: false, loaded: false });
-  }
-  const ghost = document.createElement('div');
-  ghost.className = 'ex-ghost';
-  ghost.textContent = 'More exercises soon';
-  exRow.appendChild(ghost);
-}
-function cardsBlocked() {
-  return document.hidden || !document.body.classList.contains('ex-on') ||
-    overlay.classList.contains('open') || yogaOverlay.classList.contains('open') ||
-    document.getElementById('ex-player').classList.contains('open');
-}
-function refreshCardPlayback() {
-  for (const c of exCards) {
-    if (c.visible && !cardsBlocked() && !REDUCED_MOTION) {
-      if (!c.loaded) { setVideoSources(c.video, c.ex.views.primary); c.loaded = true; }
-      c.video.play().catch(() => {});
-    } else {
-      c.video.pause();
-    }
-  }
-}
-buildStrip();
-const cardObserver = new IntersectionObserver((entries) => {
-  for (const e of entries) {
-    const c = exCards.find(x => x.el === e.target);
-    if (c) c.visible = e.isIntersecting;
-  }
-  refreshCardPlayback();
-}, { threshold: 0.55 });
-for (const c of exCards) cardObserver.observe(c.el);
-document.addEventListener('visibilitychange', refreshCardPlayback);
-new MutationObserver(refreshCardPlayback).observe(sheet, { attributes: true, attributeFilter: ['class'] });
-new MutationObserver(refreshCardPlayback).observe(overlay, { attributes: true, attributeFilter: ['class'] });
-new MutationObserver(refreshCardPlayback).observe(yogaOverlay, { attributes: true, attributeFilter: ['class'] });
-
-function markExerciseMatches(key) {
-  for (const c of exCards) {
-    const hit = !!key && c.ex.targets.includes(key);
-    c.el.classList.toggle('match', hit);
-    if (hit) c.el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-  }
-}
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAccVideos(); });
 
 // ---- exercise player ----
 const exPlayer = document.getElementById('ex-player');
@@ -1142,7 +1111,7 @@ function openPlayer(ex) {
   document.getElementById('ex-view-primary').textContent = ex.views.primary.label;
   document.getElementById('ex-view-secondary').textContent = ex.views.secondary.label;
   setPlayerView('primary');
-  refreshCardPlayback();
+  pauseAccVideos();
 }
 function closePlayer() {
   exPlayer.classList.remove('open');
@@ -1151,7 +1120,7 @@ function closePlayer() {
   exVideo.innerHTML = '';
   exVideo.load();
   playerEx = null;
-  refreshCardPlayback();
+  if (document.querySelector('.acc.open .acc-cards')) playAccVideos();
 }
 document.getElementById('ex-player-close').addEventListener('click', closePlayer);
 document.getElementById('ex-view-primary').addEventListener('click', () => setPlayerView('primary'));
@@ -1365,7 +1334,6 @@ function setBuildMode(on) {
   document.getElementById('btn-build').classList.toggle('active', on);
   clearHighlights();
   buildTarget = null;
-  document.body.classList.remove('ex-on');
   closeSheet();
   // slide the body up-screen while the panel covers the bottom, back on exit
   const dy = on ? -0.16 : 0.16;
