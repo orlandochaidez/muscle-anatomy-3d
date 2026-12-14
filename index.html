@@ -419,7 +419,6 @@
   </div>
   <div id="build-presets">
     <button class="presetbtn" data-preset="normal">Normal</button>
-    <button class="presetbtn" data-preset="orlando160">160 lb Orlando</button>
     <button class="presetbtn" data-preset="jacked">Jacked</button>
     <button class="presetbtn" data-preset="unit">Absolute Unit</button>
     <button class="presetbtn" data-preset="reset">Reset all</button>
@@ -1171,7 +1170,6 @@ const buildState = { overall: 0, indiv: {} };
 let buildTarget = null;
 const BUILD_PRESETS = {
   normal:     { overall: 0,    indiv: {} },
-  orlando160: { overall: 0.28, indiv: {} },
   jacked:     { overall: 0.58, indiv: { biceps_brachii: 0.18, pectoralis_major: 0.18, latissimus_dorsi: 0.18, deltoid: 0.15 } },
   unit:       { overall: 0.95, indiv: { biceps_brachii: 0.35, triceps_brachii: 0.3, pectoralis_major: 0.35, latissimus_dorsi: 0.35, deltoid: 0.3, trapezius: 0.3, rectus_femoris: 0.3, vastus_lateralis: 0.3, gastrocnemius: 0.25 } },
   reset:      { overall: 0,    indiv: {} }
