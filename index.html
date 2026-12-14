@@ -38,6 +38,25 @@
     backdrop-filter: blur(6px);
   }
   .iconbtn:active { transform: scale(0.94); }
+  #menu-wrap { position: relative; pointer-events: auto; }
+  #menu {
+    position: absolute; top: calc(100% + 8px); right: 0; width: 216px;
+    background: rgba(16,22,29,0.96); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px; padding: 6px; backdrop-filter: blur(12px);
+    box-shadow: 0 16px 44px rgba(10,25,40,0.35);
+    opacity: 0; pointer-events: none; transform: translateY(-6px) scale(0.98);
+    transform-origin: top right; transition: opacity 0.18s, transform 0.18s;
+  }
+  #menu.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+  .menuitem {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 13px 12px; border: none; border-radius: 11px; cursor: pointer;
+    background: transparent; color: #e8edf2; font-size: 15px; font-weight: 700;
+    text-align: left;
+  }
+  .menuitem:active { background: rgba(255,255,255,0.1); }
+  .menuitem.active { background: #ff6b5e; color: #141a21; }
+  .menuitem .mi { font-size: 20px; width: 26px; text-align: center; flex-shrink: 0; }
   .iconbtn.active { background: #ff6b5e; border-color: #ff6b5e; color: #141a21; }
 
   :root { --strip-h: 0px; }
@@ -340,9 +359,14 @@
 <div id="topbar">
   <h1>MUSCLE<span>ANATOMY</span> 3D</h1>
   <div class="topbtns">
-    <button class="iconbtn" id="btn-build" title="Build mode: add muscle mass">&#128170;</button>
-    <button class="iconbtn" id="btn-yoga" title="All stretches">&#129496;</button>
-    <button class="iconbtn" id="btn-list" title="Search muscles"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>
+    <div id="menu-wrap">
+      <button class="iconbtn" id="btn-menu" title="Menu"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      <div id="menu">
+        <button class="menuitem" id="btn-build"><span class="mi">&#128170;</span>Build Mode</button>
+        <button class="menuitem" id="btn-yoga"><span class="mi">&#128583;</span>All Stretches</button>
+        <button class="menuitem" id="btn-list"><span class="mi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>Search Muscles</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1360,6 +1384,20 @@ function setBuildMode(on) {
   wakeLoop();
 }
 document.getElementById('btn-build').addEventListener('click', () => setBuildMode(!buildOn));
+// hamburger menu
+const menuEl = document.getElementById('menu');
+document.getElementById('btn-menu').addEventListener('click', (e) => {
+  e.stopPropagation();
+  menuEl.classList.toggle('open');
+});
+for (const id of ['btn-build', 'btn-yoga', 'btn-list']) {
+  document.getElementById(id).addEventListener('click', () => menuEl.classList.remove('open'));
+}
+document.addEventListener('pointerdown', (e) => {
+  if (menuEl.classList.contains('open') && !e.target.closest('#menu-wrap')) {
+    menuEl.classList.remove('open');
+  }
+});
 document.getElementById('build-overall').addEventListener('input', (e) => {
   buildState.overall = e.target.value / 100;
   applyAllMorphs();
