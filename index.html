@@ -288,6 +288,43 @@
   .sheet-ex-btn .s { font-size: 12px; color: #ffb3a8; margin-top: 2px; }
   .sheet-ex-btn .play { margin-left: auto; font-size: 20px; color: #ff6b5e; }
 
+  /* ---------- build mode (muscle mass) ---------- */
+  :root { --build-h: 0px; }
+  body.build-on { --build-h: calc(252px + env(safe-area-inset-bottom)); }
+  body.build-on #viewbar { bottom: calc(var(--build-h) + 10px); }
+  body.build-on #hint { bottom: calc(var(--build-h) + 100px); }
+  #build-panel {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+    transform: translateY(110%); transition: transform 0.32s cubic-bezier(0.32, 0.72, 0.35, 1);
+    background: rgba(10,14,19,0.92); backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255,107,94,0.35);
+    border-radius: 20px 20px 0 0;
+    padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 40px rgba(0,0,0,0.5);
+  }
+  body.build-on #build-panel { transform: translateY(0); }
+  #build-head { display: flex; align-items: baseline; justify-content: space-between; }
+  #build-title { font-size: 13px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #ff6b5e; }
+  #build-tier { font-size: 13px; font-weight: 800; color: #ffb35e; }
+  .build-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .build-label { flex: 0 0 118px; font-size: 13px; font-weight: 700; line-height: 1.25; }
+  .build-label small { display: block; font-size: 11px; font-weight: 600; color: #8b95a1; }
+  .build-slider { flex: 1; -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px;
+    background: linear-gradient(90deg, #3a4654, #ff6b5e); outline: none; }
+  .build-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px;
+    border-radius: 50%; background: #fff; border: 3px solid #ff6b5e; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+  .build-slider::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%;
+    background: #fff; border: 3px solid #ff6b5e; }
+  .build-slider:disabled { opacity: 0.35; }
+  #build-presets { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+  #build-presets::-webkit-scrollbar { display: none; }
+  .presetbtn { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+    color: #e8edf2; font-size: 13px; font-weight: 700; }
+  .presetbtn:active { transform: scale(0.95); background: #ff6b5e; color: #141a21; }
+  #build-plan { margin-top: 10px; font-size: 13px; line-height: 1.5; color: #c6cfd8; min-height: 40px; }
+  #build-plan b { color: #ffb3a8; }
+
   /* ---------- attribution ---------- */
   #credit {
     position: fixed; right: 12px; top: calc(max(12px, env(safe-area-inset-top)) + 54px);
@@ -303,6 +340,7 @@
 <div id="topbar">
   <h1>MUSCLE<span>ANATOMY</span> 3D</h1>
   <div class="topbtns">
+    <button class="iconbtn" id="btn-build" title="Build mode: add muscle mass">&#128170;</button>
     <button class="iconbtn" id="btn-yoga" title="All stretches">&#129496;</button>
     <button class="iconbtn" id="btn-list" title="Search muscles"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>
   </div>
@@ -343,6 +381,26 @@
   </div>
   <div id="ex-chips"></div>
   <div id="ex-cues"></div>
+</div>
+
+<div id="build-panel">
+  <div id="build-head"><span id="build-title">&#128170; Build Mode</span><span id="build-tier">Normal</span></div>
+  <div class="build-row">
+    <div class="build-label">Overall mass<small>whole body</small></div>
+    <input class="build-slider" id="build-overall" type="range" min="0" max="100" value="0">
+  </div>
+  <div class="build-row">
+    <div class="build-label" id="build-muscle-label">Tap a muscle<small>then size it up</small></div>
+    <input class="build-slider" id="build-muscle" type="range" min="0" max="100" value="0" disabled>
+  </div>
+  <div id="build-presets">
+    <button class="presetbtn" data-preset="normal">Normal</button>
+    <button class="presetbtn" data-preset="orlando160">160 lb Orlando</button>
+    <button class="presetbtn" data-preset="jacked">Jacked</button>
+    <button class="presetbtn" data-preset="unit">Absolute Unit</button>
+    <button class="presetbtn" data-preset="reset">Reset all</button>
+  </div>
+  <div id="build-plan"></div>
 </div>
 
 <div id="sheet">
@@ -464,6 +522,7 @@ scene.add(fill);
 const muscleMeshes = [];
 let selected = null;
 let hovered = null;
+let buildOn = false;
 const BASE_COLOR = new THREE.Color(0xcc5544);
 const HOVER_EMISSIVE = new THREE.Color(0x551a10);
 const SELECT_EMISSIVE = new THREE.Color(0xff5a2a);
@@ -650,6 +709,7 @@ function pick(clientX, clientY) {
 }
 
 function select(mesh, focus, faceMuscle) {
+  if (buildOn) { buildPick(mesh); return; }
   clearHighlights();
   markExerciseMatches(mesh ? mesh.userData.key : null);
   const hasEx = !!mesh && EXERCISES.some(ex => ex.targets.includes(mesh.userData.key));
@@ -1077,6 +1137,197 @@ exVideo.addEventListener('click', () => {
   if (exVideo.paused) exVideo.play().catch(() => {}); else exVideo.pause();
 });
 
+
+// ---- build mode: add muscle mass ----
+// Each muscle mesh is inflated around its own long axis: vertices move
+// radially outward from the axis, scaled by a belly profile (0 at the
+// attachments, max mid-belly) — hypertrophy shape, not balloon scaling.
+// Left/right halves of a merged mesh are handled as two clusters.
+const buildState = { overall: 0, indiv: {} };
+let buildTarget = null;
+const BUILD_PRESETS = {
+  normal:     { overall: 0,    indiv: {} },
+  orlando160: { overall: 0.28, indiv: {} },
+  jacked:     { overall: 0.58, indiv: { biceps_brachii: 0.18, pectoralis_major: 0.18, latissimus_dorsi: 0.18, deltoid: 0.15 } },
+  unit:       { overall: 0.95, indiv: { biceps_brachii: 0.35, triceps_brachii: 0.3, pectoralis_major: 0.35, latissimus_dorsi: 0.35, deltoid: 0.3, trapezius: 0.3, rectus_femoris: 0.3, vastus_lateralis: 0.3, gastrocnemius: 0.25 } },
+  reset:      { overall: 0,    indiv: {} }
+};
+function buildWeight(key) {
+  const d = MUSCLE_DATA[key];
+  if (!d) return 0.7;
+  if (d.region === 'Neck') return 0.25;
+  if (d.region === 'Chest / Ribs') return 0.35;
+  if (d.region === 'Core') return 0.55;
+  if (d.layer === 'deep') return 0.6;
+  return 1.0;
+}
+function prepMorph(mesh) {
+  if (mesh.userData.morph) return mesh.userData.morph;
+  const pos = mesh.geometry.attributes.position;
+  const orig = new Float32Array(pos.array);
+  const disp = new Float32Array(pos.array.length);
+  const n = pos.count;
+  for (const side of [1, -1]) {
+    // cluster centroid
+    let cx = 0, cy = 0, cz = 0, cnt = 0;
+    for (let i = 0; i < n; i++) {
+      const x = orig[i * 3];
+      if ((x >= 0 ? 1 : -1) !== side) continue;
+      cx += x; cy += orig[i * 3 + 1]; cz += orig[i * 3 + 2]; cnt++;
+    }
+    if (!cnt) continue;
+    cx /= cnt; cy /= cnt; cz /= cnt;
+    // covariance -> principal axis (power iteration)
+    let cxx = 0, cxy = 0, cxz = 0, cyy = 0, cyz = 0, czz = 0;
+    for (let i = 0; i < n; i++) {
+      const x = orig[i * 3];
+      if ((x >= 0 ? 1 : -1) !== side) continue;
+      const dx = x - cx, dy = orig[i * 3 + 1] - cy, dz = orig[i * 3 + 2] - cz;
+      cxx += dx * dx; cxy += dx * dy; cxz += dx * dz;
+      cyy += dy * dy; cyz += dy * dz; czz += dz * dz;
+    }
+    let ax = 0, ay = 1, az = 0;
+    for (let k = 0; k < 32; k++) {
+      const nx = cxx * ax + cxy * ay + cxz * az;
+      const ny = cxy * ax + cyy * ay + cyz * az;
+      const nz = cxz * ax + cyz * ay + czz * az;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      ax = nx / len; ay = ny / len; az = nz / len;
+    }
+    let pMin = Infinity, pMax = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const x = orig[i * 3];
+      if ((x >= 0 ? 1 : -1) !== side) continue;
+      const p = (x - cx) * ax + (orig[i * 3 + 1] - cy) * ay + (orig[i * 3 + 2] - cz) * az;
+      if (p < pMin) pMin = p;
+      if (p > pMax) pMax = p;
+    }
+    const span = (pMax - pMin) || 1;
+    for (let i = 0; i < n; i++) {
+      const x = orig[i * 3], y = orig[i * 3 + 1], z = orig[i * 3 + 2];
+      if ((x >= 0 ? 1 : -1) !== side) continue;
+      const p = (x - cx) * ax + (y - cy) * ay + (z - cz) * az;
+      const t = Math.min(1, Math.max(0, (p - pMin) / span));
+      const profile = Math.pow(Math.sin(Math.PI * t), 0.75);
+      disp[i * 3]     = (x - (cx + ax * p)) * profile;
+      disp[i * 3 + 1] = (y - (cy + ay * p)) * profile;
+      disp[i * 3 + 2] = (z - (cz + az * p)) * profile;
+    }
+  }
+  mesh.userData.morph = { orig, disp };
+  return mesh.userData.morph;
+}
+function applyMorph(mesh) {
+  const key = mesh.userData.key;
+  const f = Math.min(1.3, Math.max(0,
+    buildState.overall * buildWeight(key) + (buildState.indiv[key] || 0)));
+  if (f === 0 && !mesh.userData.morphed) return;
+  const { orig, disp } = prepMorph(mesh);
+  const arr = mesh.geometry.attributes.position.array;
+  const k = f * 0.95;
+  for (let i = 0; i < arr.length; i++) arr[i] = orig[i] + disp[i] * k;
+  mesh.geometry.attributes.position.needsUpdate = true;
+  mesh.geometry.computeVertexNormals();
+  mesh.geometry.computeBoundingSphere();
+  mesh.userData.morphed = f > 0;
+}
+let morphQueued = false;
+function applyAllMorphs() {
+  if (morphQueued) return;
+  morphQueued = true;
+  requestAnimationFrame(() => {
+    morphQueued = false;
+    for (const m of muscleMeshes) applyMorph(m);
+    wakeLoop();
+  });
+}
+function buildTier(v) {
+  if (v <= 0.02) return ['Normal', '6-10 sets/week per muscle', '0.7-1g protein per lb of goal weight', 'the starting line — gains come fast the first year'];
+  if (v < 0.35) return ['Athletic', '8-12 sets/week per muscle', '0.8-1g protein per lb of goal weight', 'roughly 6-18 months of consistent training + eating in a surplus'];
+  if (v < 0.65) return ['Jacked', '12-18 sets/week per muscle', '1g protein per lb of goal weight', 'roughly 2-4 years of progressive overload, surplus, and sleep'];
+  if (v < 0.9) return ['Bodybuilder', '16-22 sets/week per muscle', '1-1.2g protein per lb of goal weight', '4+ years — this is where genetics start deciding the ceiling'];
+  return ['Absolute Unit', '18-24 sets/week per muscle', '1.2g protein per lb of goal weight', 'stage-freak territory — years of everything dialed in, no shortcuts'];
+}
+function updateBuildPlan() {
+  const overall = buildState.overall;
+  const [tier, sets, protein, timeline] = buildTier(overall);
+  document.getElementById('build-tier').textContent = tier;
+  let html = `<b>${tier}:</b> ${sets} · ${protein} · ${timeline}.`;
+  if (buildTarget) {
+    const d = MUSCLE_DATA[buildTarget.userData.key];
+    if (d && d.workouts.length) {
+      const moves = d.workouts.slice(0, 3).map(w => w.name).join(' · ');
+      html += `<br><b>${d.name} builders:</b> ${moves}`;
+    }
+  } else {
+    html += '<br>Tap any muscle on the body to size it up on its own.';
+  }
+  document.getElementById('build-plan').innerHTML = html;
+}
+function buildPick(mesh) {
+  clearHighlights();
+  buildTarget = mesh;
+  const label = document.getElementById('build-muscle-label');
+  const slider = document.getElementById('build-muscle');
+  if (!mesh) {
+    label.innerHTML = 'Tap a muscle<small>then size it up</small>';
+    slider.disabled = true; slider.value = 0;
+  } else {
+    selected = mesh;
+    paint(mesh, SELECT_EMISSIVE, 0.55);
+    const d = MUSCLE_DATA[mesh.userData.key];
+    label.innerHTML = `${d ? d.name : mesh.userData.key}<small>extra size</small>`;
+    slider.disabled = false;
+    slider.value = Math.round(((buildState.indiv[mesh.userData.key] || 0) / 0.9) * 100);
+  }
+  updateBuildPlan();
+}
+function setBuildMode(on) {
+  buildOn = on;
+  document.body.classList.toggle('build-on', on);
+  document.getElementById('btn-build').classList.toggle('active', on);
+  clearHighlights();
+  buildTarget = null;
+  document.body.classList.remove('ex-on');
+  closeSheet();
+  if (on) {
+    if (currentLayer !== 'surface') setLayer('surface');
+    const hint = document.getElementById('hint');
+    hint.textContent = 'Tap a muscle · Drag the sliders · Get huge';
+    hint.style.opacity = '1'; hintHidden = false;
+    setTimeout(hideHint, 6000);
+    buildPick(null);
+  }
+  wakeLoop();
+}
+document.getElementById('btn-build').addEventListener('click', () => setBuildMode(!buildOn));
+document.getElementById('build-overall').addEventListener('input', (e) => {
+  buildState.overall = e.target.value / 100;
+  applyAllMorphs();
+  updateBuildPlan();
+});
+document.getElementById('build-muscle').addEventListener('input', (e) => {
+  if (!buildTarget) return;
+  buildState.indiv[buildTarget.userData.key] = (e.target.value / 100) * 0.9;
+  applyMorph(buildTarget);
+  wakeLoop();
+});
+for (const btn of document.querySelectorAll('#build-presets .presetbtn')) {
+  btn.addEventListener('click', () => {
+    const p = BUILD_PRESETS[btn.dataset.preset];
+    buildState.overall = p.overall;
+    buildState.indiv = { ...p.indiv };
+    document.getElementById('build-overall').value = Math.round(p.overall * 100);
+    if (buildTarget) {
+      document.getElementById('build-muscle').value =
+        Math.round(((buildState.indiv[buildTarget.userData.key] || 0) / 0.9) * 100);
+    }
+    applyAllMorphs();
+    updateBuildPlan();
+  });
+}
+updateBuildPlan();
+
 // ---- top / view buttons ----
 document.getElementById('btn-front').addEventListener('click', () => orbitTo(0));
 document.getElementById('btn-back').addEventListener('click', () => orbitTo(180));
@@ -1153,6 +1404,6 @@ document.addEventListener('pointerdown', wakeLoop, true);
 window.addEventListener('resize', wakeLoop);
 renderer.setAnimationLoop(renderFrame);
 </script>
-<!-- strip-on-select v1 -->
+<!-- strip-on-select v1 + build-mode v1 -->
 </body>
 </html>
