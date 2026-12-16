@@ -146,22 +146,22 @@
 
 
   /* ---------- muscle list overlay ---------- */
-  #list-overlay, #yoga-overlay {
+  #list-overlay, #yoga-overlay, #poses-overlay {
     position: fixed; inset: 0; z-index: 40;
     background: rgba(5,8,11,0.92); backdrop-filter: blur(8px);
     display: flex; flex-direction: column;
     opacity: 0; pointer-events: none; transition: opacity 0.25s;
     padding-top: max(12px, env(safe-area-inset-top));
   }
-  #list-overlay.open, #yoga-overlay.open { opacity: 1; pointer-events: auto; }
+  #list-overlay.open, #yoga-overlay.open, #poses-overlay.open { opacity: 1; pointer-events: auto; }
   .list-head { padding: 8px 18px 12px; display: flex; align-items: center; gap: 10px; }
-  #search, #yoga-search {
+  #search, #yoga-search, #poses-search {
     flex: 1; padding: 12px 16px; border-radius: 12px; font-size: 16px;
     background: #1a232e; border: 1px solid rgba(255,255,255,0.12); color: #e8edf2;
     outline: none;
   }
-  #search:focus, #yoga-search:focus { border-color: #ff6b5e; }
-  #list-items, #yoga-items { overflow-y: auto; padding: 0 12px 24px; -webkit-overflow-scrolling: touch; }
+  #search:focus, #yoga-search:focus, #poses-search:focus { border-color: #ff6b5e; }
+  #list-items, #yoga-items, #poses-items { overflow-y: auto; padding: 0 12px 24px; -webkit-overflow-scrolling: touch; }
   .list-item {
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 12px; border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -175,10 +175,34 @@
     font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
     color: #8b95a1; padding: 16px 12px 4px;
   }
-  #yoga-count {
+  #yoga-count, #poses-count {
     font-size: 13px; color: #8b95a1; padding: 0 18px 10px;
   }
   .yoga-move { padding: 2px 12px 0; }
+  .pose-card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px; padding: 16px; margin: 0 2px 12px;
+  }
+  .pose-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .pose-name { font-size: 18px; font-weight: 800; }
+  .pose-sanskrit { font-size: 13px; font-style: italic; color: #ffb3a8; }
+  .pose-badges { display: flex; gap: 6px; margin: 9px 0; flex-wrap: wrap; }
+  .pose-badge {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+    padding: 4px 9px; border-radius: 999px;
+    background: rgba(255,107,94,0.16); color: #ffb3a8; border: 1px solid rgba(255,107,94,0.4);
+  }
+  .pose-badge.hold { background: rgba(255,255,255,0.07); color: #c6cfd8; border-color: rgba(255,255,255,0.16); }
+  .pose-how { font-size: 14.5px; line-height: 1.6; color: #d7dee6; }
+  .pose-tip { font-size: 13.5px; line-height: 1.55; color: #9fb0bf; margin-top: 8px; }
+  .pose-tip b { color: #ffb35e; }
+  .pose-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+  .pose-chip {
+    padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18);
+    color: #e8edf2; font-size: 12.5px; font-weight: 700;
+  }
+  .pose-chip:active { transform: scale(0.95); background: #ff6b5e; color: #141a21; }
 
   /* ---------- loader ---------- */
   #loader {
@@ -353,7 +377,8 @@
       <button class="iconbtn" id="btn-menu" title="Menu"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
       <div id="menu">
         <button class="menuitem" id="btn-build"><span class="mi">&#128170;</span>Build Mode</button>
-        <button class="menuitem" id="btn-yoga"><span class="mi">&#128583;</span>All Stretches</button>
+        <button class="menuitem" id="btn-yoga"><span class="mi">&#128582;</span>All Stretches</button>
+        <button class="menuitem" id="btn-poses"><span class="mi">&#129496;</span>Yoga Poses</button>
         <button class="menuitem" id="btn-list"><span class="mi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>Search Muscles</button>
       </div>
     </div>
@@ -441,11 +466,21 @@
   <div id="yoga-items"></div>
 </div>
 
+<div id="poses-overlay">
+  <div class="list-head">
+    <input id="poses-search" type="search" placeholder="Search yoga poses..." autocomplete="off">
+    <button class="iconbtn" id="btn-poses-close">&#10005;</button>
+  </div>
+  <div id="poses-count"></div>
+  <div id="poses-items"></div>
+</div>
+
 <div id="loader"><div class="spinner"></div><p>Loading muscles...</p></div>
 
 <div id="credit">3D anatomy: Z-Anatomy (CC BY-SA 4.0),<br>derived from BodyParts3D &copy; Database Center for Life Science</div>
 
 <script src="muscles-data.js"></script>
+<script src="yoga-poses.js"></script>
 <script type="importmap">
 {
   "imports": {
@@ -832,7 +867,7 @@ function openSheet(d, key) {
       body.appendChild(row);
     }, (open) => { if (open) playAccVideos(); else pauseAccVideos(); }));
   }
-  acc.appendChild(accSection('&#128583;', 'Stretches', d.stretches.length, (body) => {
+  acc.appendChild(accSection('&#128582;', 'Stretches', d.stretches.length, (body) => {
     body.innerHTML = d.stretches.map(s =>
       `<div class="move"><div class="move-name">${s.name}</div><div class="move-how">${s.how}</div></div>`).join('');
   }));
@@ -932,6 +967,57 @@ document.getElementById('btn-yoga').addEventListener('click', () => {
   yogaOverlay.classList.add('open'); yogaSearch.value = ''; buildYoga(); yogaSearch.focus();
 });
 document.getElementById('btn-yoga-close').addEventListener('click', () => yogaOverlay.classList.remove('open'));
+
+// ---- yoga poses ----
+const posesOverlay = document.getElementById('poses-overlay');
+const posesItems = document.getElementById('poses-items');
+const posesSearch = document.getElementById('poses-search');
+function buildPoses(filter = '') {
+  const q = filter.trim().toLowerCase();
+  posesItems.innerHTML = '';
+  let shown = 0;
+  for (const p of YOGA_POSES) {
+    const muscleNames = p.targets.map(k => (MUSCLE_DATA[k] || {}).name || k);
+    if (q && !(p.name.toLowerCase().includes(q) || p.sanskrit.toLowerCase().includes(q) ||
+        p.how.toLowerCase().includes(q) || muscleNames.join(' ').toLowerCase().includes(q))) continue;
+    const card = document.createElement('div');
+    card.className = 'pose-card';
+    card.innerHTML = `<div class="pose-head"><span class="pose-name">${p.name}</span><span class="pose-sanskrit">${p.sanskrit}</span></div>
+      <div class="pose-badges"><span class="pose-badge">${p.level}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
+      <div class="pose-how">${p.how}</div>
+      <div class="pose-tip"><b>Tip:</b> ${p.tip}</div>`;
+    const chips = document.createElement('div');
+    chips.className = 'pose-chips';
+    p.targets.forEach((key, i) => {
+      const chip = document.createElement('button');
+      chip.className = 'pose-chip';
+      chip.textContent = muscleNames[i];
+      chip.addEventListener('click', () => {
+        posesOverlay.classList.remove('open');
+        const d = MUSCLE_DATA[key];
+        const wantDeep = d && d.layer === 'deep';
+        if ((currentLayer === 'deep') !== !!wantDeep) setLayer(wantDeep ? 'deep' : 'surface');
+        const mesh = muscleMeshes.find(m => m.userData.key === key);
+        if (mesh) select(mesh, true, true);
+      });
+      chips.appendChild(chip);
+    });
+    card.appendChild(chips);
+    posesItems.appendChild(card);
+    shown++;
+  }
+  document.getElementById('poses-count').textContent = q
+    ? `${shown} pose${shown === 1 ? '' : 's'} match "${filter.trim()}"`
+    : `${YOGA_POSES.length} basic poses · tap a muscle chip to see it on the body`;
+  if (!posesItems.children.length) {
+    posesItems.innerHTML = '<div style="padding:24px;color:#8b95a1;text-align:center">No poses match your search.</div>';
+  }
+}
+document.getElementById('btn-poses').addEventListener('click', () => {
+  posesOverlay.classList.add('open'); posesSearch.value = ''; buildPoses();
+});
+document.getElementById('btn-poses-close').addEventListener('click', () => posesOverlay.classList.remove('open'));
+posesSearch.addEventListener('input', () => buildPoses(posesSearch.value));
 yogaSearch.addEventListener('input', () => buildYoga(yogaSearch.value));
 
 // ---- exercise previews (pre-rendered loops of this same body) ----
@@ -1360,7 +1446,7 @@ document.getElementById('btn-menu').addEventListener('click', (e) => {
   e.stopPropagation();
   menuEl.classList.toggle('open');
 });
-for (const id of ['btn-build', 'btn-yoga', 'btn-list']) {
+for (const id of ['btn-build', 'btn-yoga', 'btn-poses', 'btn-list']) {
   document.getElementById(id).addEventListener('click', () => menuEl.classList.remove('open'));
 }
 document.addEventListener('pointerdown', (e) => {
