@@ -203,6 +203,14 @@
     color: #e8edf2; font-size: 12.5px; font-weight: 700;
   }
   .pose-chip:active { transform: scale(0.95); background: #ff6b5e; color: #141a21; }
+  #poses-filters { display: flex; gap: 8px; padding: 2px 18px 12px; flex-wrap: wrap; }
+  .pose-filter {
+    padding: 8px 15px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18);
+    color: #e8edf2; font-size: 13px; font-weight: 800;
+  }
+  .pose-filter.active { background: #ff6b5e; border-color: #ff6b5e; color: #141a21; }
+  .pose-filter:active { transform: scale(0.95); }
 
   /* ---------- loader ---------- */
   #loader {
@@ -472,6 +480,12 @@
     <button class="iconbtn" id="btn-poses-close">&#10005;</button>
   </div>
   <div id="poses-count"></div>
+  <div id="poses-filters">
+    <button class="pose-filter active" data-level="All">All</button>
+    <button class="pose-filter" data-level="Beginner">&#128994; Beginner</button>
+    <button class="pose-filter" data-level="Intermediate">&#128993; Intermediate</button>
+    <button class="pose-filter" data-level="Advanced">&#128308; Advanced</button>
+  </div>
   <div id="poses-items"></div>
 </div>
 
@@ -972,18 +986,20 @@ document.getElementById('btn-yoga-close').addEventListener('click', () => yogaOv
 const posesOverlay = document.getElementById('poses-overlay');
 const posesItems = document.getElementById('poses-items');
 const posesSearch = document.getElementById('poses-search');
+let posesLevel = 'All';
 function buildPoses(filter = '') {
   const q = filter.trim().toLowerCase();
   posesItems.innerHTML = '';
   let shown = 0;
   for (const p of YOGA_POSES) {
+    if (posesLevel !== 'All' && p.level !== posesLevel) continue;
     const muscleNames = p.targets.map(k => (MUSCLE_DATA[k] || {}).name || k);
     if (q && !(p.name.toLowerCase().includes(q) || p.sanskrit.toLowerCase().includes(q) ||
         p.how.toLowerCase().includes(q) || muscleNames.join(' ').toLowerCase().includes(q))) continue;
     const card = document.createElement('div');
     card.className = 'pose-card';
     card.innerHTML = `<div class="pose-head"><span class="pose-name">${p.name}</span><span class="pose-sanskrit">${p.sanskrit}</span></div>
-      <div class="pose-badges"><span class="pose-badge">${p.level}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
+      <div class="pose-badges"><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${p.level}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
       <div class="pose-how">${p.how}</div>
       <div class="pose-tip"><b>Tip:</b> ${p.tip}</div>`;
     const chips = document.createElement('div');
@@ -1008,7 +1024,9 @@ function buildPoses(filter = '') {
   }
   document.getElementById('poses-count').textContent = q
     ? `${shown} pose${shown === 1 ? '' : 's'} match "${filter.trim()}"`
-    : `${YOGA_POSES.length} basic poses · tap a muscle chip to see it on the body`;
+    : posesLevel === 'All'
+      ? `${YOGA_POSES.length} poses · tap a muscle chip to see it on the body`
+      : `${shown} ${posesLevel.toLowerCase()} poses · tap a muscle chip to see it on the body`;
   if (!posesItems.children.length) {
     posesItems.innerHTML = '<div style="padding:24px;color:#8b95a1;text-align:center">No poses match your search.</div>';
   }
@@ -1018,6 +1036,16 @@ document.getElementById('btn-poses').addEventListener('click', () => {
 });
 document.getElementById('btn-poses-close').addEventListener('click', () => posesOverlay.classList.remove('open'));
 posesSearch.addEventListener('input', () => buildPoses(posesSearch.value));
+for (const btn of document.querySelectorAll('#poses-filters .pose-filter')) {
+  btn.addEventListener('click', () => {
+    posesLevel = btn.dataset.level;
+    for (const b of document.querySelectorAll('#poses-filters .pose-filter')) {
+      b.classList.toggle('active', b === btn);
+    }
+    buildPoses(posesSearch.value);
+    posesItems.scrollTop = 0;
+  });
+}
 yogaSearch.addEventListener('input', () => buildYoga(yogaSearch.value));
 
 // ---- exercise previews (pre-rendered loops of this same body) ----
