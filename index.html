@@ -155,6 +155,7 @@
   }
   #list-overlay.open, #yoga-overlay.open, #poses-overlay.open, #sources-overlay.open { opacity: 1; pointer-events: auto; }
   .move-src { font-size: 11px; color: #7d8a97; margin-top: 4px; }
+  .move-img { width: 100%; max-width: 340px; display: block; margin: 8px auto; border-radius: 14px; }
   #sources-items { overflow-y: auto; padding: 6px 20px 40px; color: #dbe4ec; font-size: 15px; line-height: 1.55; }
   #sources-items h3 { color: #fff; margin: 22px 0 6px; font-size: 17px; }
   #sources-items p { margin: 6px 0; }
@@ -414,22 +415,6 @@
 
 <div id="hint">Drag to spin &nbsp;&middot;&nbsp; Pinch to zoom &nbsp;&middot;&nbsp; Tap a muscle</div>
 
-<div id="ex-player">
-  <div id="ex-player-head">
-    <div>
-      <div id="ex-player-name"></div>
-      <div id="ex-player-sub"></div>
-    </div>
-    <button class="iconbtn" id="ex-player-close" title="Close">&#10005;</button>
-  </div>
-  <video id="ex-player-video" muted loop playsinline preload="none"></video>
-  <div id="ex-viewseg">
-    <button class="segbtn active" id="ex-view-primary">Back view</button>
-    <button class="segbtn" id="ex-view-secondary">Side view</button>
-  </div>
-  <div id="ex-chips"></div>
-  <div id="ex-cues"></div>
-</div>
 
 <div id="build-panel">
   <div id="build-head"><span id="build-title">&#128170; Build Mode</span><span id="build-tier">Normal</span></div>
@@ -520,7 +505,7 @@
 
 <div id="credit">3D anatomy: Z-Anatomy (CC BY-SA 4.0),<br>derived from BodyParts3D &copy; Database Center for Life Science</div>
 
-<script src="muscles-data.js?v=3"></script>
+<script src="muscles-data.js?v=4"></script>
 <script src="yoga-poses.js?v=3"></script>
 <script type="importmap">
 {
@@ -848,19 +833,6 @@ renderer.domElement.addEventListener('pointermove', (e) => {
 
 // ---- bottom sheet ----
 const sheet = document.getElementById('sheet');
-let accVideos = []; // preview card videos in the open sheet
-function pauseAccVideos() { for (const v of accVideos) v.pause(); }
-function playAccVideos() {
-  if (REDUCED_MOTION) return;
-  for (const v of accVideos) {
-    if (!v.dataset.loaded) {
-      const ex = EXERCISES.find(e => e.id === v.dataset.exid);
-      if (ex) { setVideoSources(v, ex.views.primary); v.dataset.loaded = '1'; v.load(); }
-    }
-    if (v.readyState >= 2) v.play().catch(() => {});
-    else v.addEventListener('canplay', () => v.play().catch(() => {}), { once: true });
-  }
-}
 function accSection(icon, label, count, buildBody, onToggle) {
   const wrap = document.createElement('div');
   wrap.className = 'acc';
@@ -881,33 +853,8 @@ function openSheet(d, key) {
   document.getElementById('sheet-region').textContent = d.region;
   document.getElementById('sheet-name').textContent = d.name;
   document.getElementById('sheet-function').textContent = d.function;
-  accVideos = [];
   const acc = document.getElementById('sheet-acc');
   acc.innerHTML = '';
-  const previews = EXERCISES.filter(ex => key && ex.targets.includes(key));
-  if (previews.length) {
-    acc.appendChild(accSection('&#9654;&#65038;', 'Exercises', previews.length, (body) => {
-      const row = document.createElement('div');
-      row.className = 'acc-cards';
-      for (const ex of previews) {
-        const el = document.createElement('button');
-        el.className = 'ex-card match';
-        el.setAttribute('aria-label', `Watch ${ex.name}`);
-        const video = document.createElement('video');
-        video.muted = true; video.loop = true; video.playsInline = true;
-        video.preload = 'none'; video.poster = ex.thumb;
-        video.dataset.exid = ex.id;
-        video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
-        const name = document.createElement('div');
-        name.className = 'ex-name'; name.textContent = ex.name;
-        el.append(video, name);
-        el.addEventListener('click', () => openPlayer(ex));
-        row.appendChild(el);
-        accVideos.push(video);
-      }
-      body.appendChild(row);
-    }, (open) => { if (open) playAccVideos(); else pauseAccVideos(); }));
-  }
   const srcLine = (x) => x.src
     ? `<div class="move-src">Checked vs ${x.src} guidance</div>`
     : `<div class="move-src">&#9888;&#65038; Advanced &mdash; not covered by NHS/U.S. gov guidance</div>`;
@@ -917,12 +864,14 @@ function openSheet(d, key) {
   }));
   acc.appendChild(accSection('&#127947;&#65038;', 'Workouts', d.workouts.length, (body) => {
     body.innerHTML = d.workouts.map(w =>
-      `<div class="move"><div class="move-name">${w.name}</div><div class="move-how">${w.how}</div>${srcLine(w)}</div>`).join('');
+      `<div class="move"><div class="move-name">${w.name}</div>` +
+      (w.img ? `<img class="move-img" src="${w.img}" alt="${w.name} skeleton sketch" loading="lazy">` : '') +
+      `<div class="move-how">${w.how}</div>${srcLine(w)}</div>`).join('');
   }));
   document.getElementById('sheet-body').scrollTop = 0;
   sheet.classList.add('open');
 }
-function closeSheet() { sheet.classList.remove('open'); pauseAccVideos(); }
+function closeSheet() { sheet.classList.remove('open'); }
 document.getElementById('sheet-close').addEventListener('click', () => select(null));
 
 // ---- muscle list ----
@@ -1084,206 +1033,6 @@ for (const btn of document.querySelectorAll('#poses-filters .pose-filter')) {
   });
 }
 yogaSearch.addEventListener('input', () => buildYoga(yogaSearch.value));
-
-// ---- exercise previews (pre-rendered loops of this same body) ----
-// One entry per exercise. targets = MUSCLE_DATA keys it works (strip highlight
-// + sheet button); chips = the subset shown as tappable muscle tags.
-const EXERCISES = [
-  {
-    id: 'seated-row',
-    name: 'Seated Cable Row',
-    sub: 'Back thickness · lats, traps, rhomboids',
-    thumb: 'exercises/seated-row-thumb.webp',
-    views: {
-      primary: { label: 'Back view', webm: 'exercises/seated-row-back.webm', mp4: 'exercises/seated-row-back.mp4' },
-      secondary: { label: 'Side view', webm: 'exercises/seated-row-side.webm', mp4: 'exercises/seated-row-side.mp4' }
-    },
-    targets: ['latissimus_dorsi', 'trapezius', 'rhomboid_major', 'rhomboid_minor',
-              'teres_major', 'biceps_brachii', 'brachialis', 'deltoid'],
-    chips: ['latissimus_dorsi', 'trapezius', 'rhomboid_major', 'teres_major', 'biceps_brachii'],
-    cues: [
-      'Sit tall with feet flat on the plate and knees soft — a slight bend, never locked out.',
-      'Start with arms straight, shoulder blades reaching forward, back flat.',
-      'Pull the handle to your belly button, driving your elbows back past your ribs.',
-      'Squeeze your shoulder blades together for a beat, chest proud.',
-      'Return slowly until your arms are straight. No swinging, no rounding — if your lower back complains, lighten the weight.'
-    ]
-  },
-  {
-    id: 'lat-pulldown',
-    name: 'Lat Pulldown',
-    sub: 'Back width · lats, teres major, biceps',
-    thumb: 'exercises/lat-pulldown-thumb.webp?v=2',
-    views: {
-      primary: { label: 'Back view', webm: 'exercises/lat-pulldown-back.webm?v=2', mp4: 'exercises/lat-pulldown-back.mp4?v=2' },
-      secondary: { label: 'Side view', webm: 'exercises/lat-pulldown-side.webm?v=2', mp4: 'exercises/lat-pulldown-side.mp4?v=2' }
-    },
-    targets: ['latissimus_dorsi', 'teres_major', 'rhomboid_major', 'rhomboid_minor',
-              'trapezius', 'biceps_brachii', 'brachialis', 'deltoid', 'pectoralis_major'],
-    chips: ['latissimus_dorsi', 'teres_major', 'trapezius', 'biceps_brachii', 'pectoralis_major'],
-    cues: [
-      'Grip the bar wide, thumbs over the top, and lock your thighs under the pad.',
-      'Start with arms straight overhead and shoulder blades stretched up — feel the lats lengthen.',
-      'Pull your elbows down to your ribs, bar to your upper chest. Think elbows, not hands.',
-      'Chest tall, slight lean back, squeeze your shoulder blades down and together for a beat.',
-      'Let the bar rise slowly to a full stretch. No swinging or yanking — if you have to heave, lighten the weight.'
-    ]
-  },
-  {
-    id: 'pushup',
-    name: 'Push-Up',
-    sub: 'Chest + triceps · bodyweight classic',
-    thumb: 'exercises/pushup-thumb.webp?v=2',
-    views: {
-      primary: { label: 'Side view', webm: 'exercises/pushup-side.webm?v=2', mp4: 'exercises/pushup-side.mp4?v=2' },
-      secondary: { label: 'Front view', webm: 'exercises/pushup-front.webm?v=2', mp4: 'exercises/pushup-front.mp4?v=2' }
-    },
-    targets: ['pectoralis_major', 'triceps_brachii', 'deltoid', 'serratus_anterior',
-              'rectus_abdominis', 'external_oblique'],
-    chips: ['pectoralis_major', 'triceps_brachii', 'deltoid', 'serratus_anterior'],
-    cues: [
-      'Hands under your shoulders, fingers spread, body in one straight line head to heels.',
-      'Brace your core and squeeze your glutes — no sagging hips, no piking up.',
-      'Lower with elbows about 45 degrees from your body, chest to just above the floor.',
-      'Press the floor away until arms are straight, shoulder blades spreading at the top.',
-      'Too hard? Drop to your knees or elevate your hands. Form first, reps second.'
-    ]
-  },
-  {
-    id: 'bench-press',
-    name: 'Barbell Bench Press',
-    sub: 'Chest strength · pecs, triceps, front delts',
-    thumb: 'exercises/bench-press-thumb.webp?v=3',
-    views: {
-      primary: { label: 'Front view', webm: 'exercises/bench-press-front.webm?v=3', mp4: 'exercises/bench-press-front.mp4?v=3' },
-      secondary: { label: 'Side view', webm: 'exercises/bench-press-side.webm?v=3', mp4: 'exercises/bench-press-side.mp4?v=3' }
-    },
-    targets: ['pectoralis_major', 'triceps_brachii', 'deltoid', 'serratus_anterior'],
-    chips: ['pectoralis_major', 'triceps_brachii', 'deltoid'],
-    cues: [
-      'Eyes under the bar, shoulder blades pinched into the bench, feet planted hard.',
-      'Grip just outside shoulder width, wrists straight, bar over your mid-chest.',
-      'Lower the bar to your sternum with elbows about 45-75 degrees — no bouncing.',
-      'Press up and slightly back toward the rack, driving your feet into the floor.',
-      'Use a spotter or safety arms for heavy sets. No spotter, no max attempts.'
-    ]
-  },
-  {
-    id: 'squat',
-    name: 'Barbell Squat',
-    sub: 'Leg strength · quads, glutes, core',
-    thumb: 'exercises/squat-thumb.webp',
-    views: {
-      primary: { label: 'Side view', webm: 'exercises/squat-side.webm', mp4: 'exercises/squat-side.mp4' },
-      secondary: { label: 'Front view', webm: 'exercises/squat-front.webm', mp4: 'exercises/squat-front.mp4' }
-    },
-    targets: ['rectus_femoris', 'vastus_lateralis', 'vastus_medialis', 'vastus_intermedius',
-              'gluteus_maximus', 'adductor_magnus', 'erector_spinae'],
-    chips: ['rectus_femoris', 'vastus_lateralis', 'gluteus_maximus', 'erector_spinae'],
-    cues: [
-      'Bar on your upper back, feet shoulder width, toes turned out slightly.',
-      'Big breath, brace your core like you are about to get punched in the stomach.',
-      'Hips back and down, knees tracking out over your toes, chest proud.',
-      'Squat until thighs are at least parallel, heels glued to the floor.',
-      'Drive the floor away and stand tall, squeezing your glutes at the top.',
-      'Start light and own the form first. Use safety arms when going heavy.'
-    ]
-  },
-  {
-    id: 'rdl',
-    name: 'Romanian Deadlift',
-    sub: 'Posterior chain · glutes + hamstrings',
-    thumb: 'exercises/rdl-thumb.webp',
-    views: {
-      primary: { label: 'Side view', webm: 'exercises/rdl-side.webm', mp4: 'exercises/rdl-side.mp4' },
-      secondary: { label: 'Back view', webm: 'exercises/rdl-back.webm', mp4: 'exercises/rdl-back.mp4' }
-    },
-    targets: ['gluteus_maximus', 'biceps_femoris', 'semitendinosus', 'semimembranosus',
-              'erector_spinae', 'adductor_magnus'],
-    chips: ['gluteus_maximus', 'biceps_femoris', 'semitendinosus', 'erector_spinae'],
-    cues: [
-      'Stand tall holding the bar at your thighs, feet hip width, knees soft.',
-      'Push your hips straight back like closing a car door with your butt.',
-      'Bar slides down your thighs, back flat, chest proud, lats tight.',
-      'Stop when your hips cannot go back further — usually just below the knees.',
-      'Feel the hamstring stretch, then snap your hips forward to stand.',
-      'This is a hinge, not a squat. If your lower back rounds, you went too far.'
-    ]
-  }
-];
-
-const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function setVideoSources(video, view) {
-  video.innerHTML = '';
-  const w = document.createElement('source');
-  w.src = view.webm; w.type = 'video/webm';
-  const m = document.createElement('source');
-  m.src = view.mp4; m.type = 'video/mp4';
-  video.append(w, m);
-}
-document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAccVideos(); });
-
-// ---- exercise player ----
-const exPlayer = document.getElementById('ex-player');
-const exVideo = document.getElementById('ex-player-video');
-let playerEx = null, playerView = 'primary';
-function setPlayerView(view) {
-  playerView = view;
-  document.getElementById('ex-view-primary').classList.toggle('active', view === 'primary');
-  document.getElementById('ex-view-secondary').classList.toggle('active', view === 'secondary');
-  if (!playerEx) return;
-  setVideoSources(exVideo, playerEx.views[view]);
-  exVideo.poster = playerEx.thumb;
-  exVideo.load();
-  exVideo.play().catch(() => {});
-}
-function openPlayer(ex) {
-  playerEx = ex;
-  document.getElementById('ex-player-name').textContent = ex.name;
-  document.getElementById('ex-player-sub').textContent = ex.sub;
-  const chips = document.getElementById('ex-chips');
-  chips.innerHTML = '';
-  for (const key of ex.chips) {
-    const d = MUSCLE_DATA[key];
-    if (!d) continue;
-    const chip = document.createElement('button');
-    chip.className = 'ex-chip';
-    chip.textContent = d.name;
-    chip.addEventListener('click', () => {
-      closePlayer();
-      const wantDeep = d.layer === 'deep';
-      if ((currentLayer === 'deep') !== wantDeep) setLayer(wantDeep ? 'deep' : 'surface');
-      const mesh = muscleMeshes.find(m => m.userData.key === key);
-      select(mesh, true, true);
-    });
-    chips.appendChild(chip);
-  }
-  document.getElementById('ex-cues').innerHTML =
-    '<div class="sec-title">Form cues</div>' +
-    ex.cues.map(c => `<div class="cue">${c}</div>`).join('');
-  exPlayer.classList.add('open');
-  exPlayer.scrollTop = 0;
-  document.getElementById('ex-view-primary').textContent = ex.views.primary.label;
-  document.getElementById('ex-view-secondary').textContent = ex.views.secondary.label;
-  setPlayerView('primary');
-  pauseAccVideos();
-}
-function closePlayer() {
-  exPlayer.classList.remove('open');
-  exVideo.pause();
-  exVideo.removeAttribute('src');
-  exVideo.innerHTML = '';
-  exVideo.load();
-  playerEx = null;
-  if (document.querySelector('.acc.open .acc-cards')) playAccVideos();
-}
-document.getElementById('ex-player-close').addEventListener('click', closePlayer);
-document.getElementById('ex-view-primary').addEventListener('click', () => setPlayerView('primary'));
-document.getElementById('ex-view-secondary').addEventListener('click', () => setPlayerView('secondary'));
-exVideo.addEventListener('click', () => {
-  if (exVideo.paused) exVideo.play().catch(() => {}); else exVideo.pause();
-});
-
 
 // ---- build mode: add muscle mass ----
 // Each muscle mesh is inflated around its own long axis: vertices move

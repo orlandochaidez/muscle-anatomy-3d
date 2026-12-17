@@ -74,6 +74,12 @@ const MUSCLE_DATA = {
     ],
     "workouts": [
       {
+        "name": "Overhead press",
+        "how": "Press dumbbells from shoulder height overhead until arms are nearly straight — don't lock elbows — then lower with control. Breathe out as you press. 3 sets of 8-12.",
+        "src": "NIH/NIA",
+        "img": "exercises/skelly-ohp.png"
+      },
+      {
         "name": "Dumbbell shrugs",
         "how": "Hold a dumbbell in each hand at your sides, lift your shoulders straight up toward your ears, squeeze for 2 seconds, lower slowly. 3 sets of 12-15.",
         "src": "NHS"
@@ -119,9 +125,16 @@ const MUSCLE_DATA = {
     ],
     "workouts": [
       {
+        "name": "Bench press",
+        "how": "Lying on a bench, press dumbbells from chest height straight up until arms are extended, then lower slowly. 3 sets of 8-12.",
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-bench.png"
+      },
+      {
         "name": "Overhead press",
         "how": "Press dumbbells from shoulder height overhead until arms are nearly straight — don't lock elbows — then lower with control. Breathe out as you press. 3 sets of 8-12.",
-        "src": "NIH/NIA"
+        "src": "NIH/NIA",
+        "img": "exercises/skelly-ohp.png"
       },
       {
         "name": "Lateral raises",
@@ -166,7 +179,8 @@ const MUSCLE_DATA = {
       {
         "name": "Dumbbell bench press",
         "how": "Lying on a bench, press dumbbells from chest height straight up until arms are extended, then lower slowly. 3 sets of 8-12.",
-        "src": "CDC/HHS"
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-bench.png"
       },
       {
         "name": "Chest fly",
@@ -410,7 +424,8 @@ const MUSCLE_DATA = {
       {
         "name": "Lat pulldown",
         "how": "Pull the bar down to your upper chest while keeping your torso upright, then let it rise slowly. 3 sets of 10-12.",
-        "src": "CDC/HHS"
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-pulldown.png"
       },
       {
         "name": "Straight-arm pulldown",
@@ -453,9 +468,16 @@ const MUSCLE_DATA = {
     ],
     "workouts": [
       {
+        "name": "Lat pulldown",
+        "how": "Pull the bar down to your upper chest while keeping your torso upright, then let it rise slowly. 3 sets of 10-12.",
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-pulldown.png"
+      },
+      {
         "name": "Dumbbell curls",
         "how": "Curl dumbbells from your sides up to shoulder height, keeping elbows pinned to your ribs. Lower slowly. 3 sets of 10-12.",
-        "src": "CDC/HHS"
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-curl.png"
       },
       {
         "name": "Chin-ups",
@@ -487,6 +509,18 @@ const MUSCLE_DATA = {
       }
     ],
     "workouts": [
+      {
+        "name": "Overhead press",
+        "how": "Press dumbbells from shoulder height overhead until arms are nearly straight — don't lock elbows — then lower with control. Breathe out as you press. 3 sets of 8-12.",
+        "src": "NIH/NIA",
+        "img": "exercises/skelly-ohp.png"
+      },
+      {
+        "name": "Bench press",
+        "how": "Lying on a bench, press dumbbells from chest height straight up until arms are extended, then lower slowly. 3 sets of 8-12.",
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-bench.png"
+      },
       {
         "name": "Triceps dips",
         "how": "On parallel bars or a sturdy bench behind you, lower only until upper arms are about parallel or you feel a shoulder stretch — don't force 90 degrees — elbows pointing back, then press up. 3 sets of 8-12.",
@@ -613,10 +647,24 @@ const MUSCLE_DATA = {
     ],
     "workouts": [
       {
+        "name": "Walking lunges",
+        "how": "Take comfortable steps, lower until back knee hovers just above the floor, torso tall, front knee tracking over toes. 3 sets of 10 per leg.",
+        "src": "NHS",
+        "img": "exercises/skelly-lunge.png"
+      },
+      {
+        "name": "Deadlifts",
+        "how": "Hinge at the hips with a flat back, grip the bar and stand tall by driving your hips forward. The king of back builders. 3-4 sets of 5-8.",
+        "src": "",
+        "flag": true,
+        "img": "exercises/skelly-deadlift.png"
+      },
+      {
         "name": "Barbell squats",
         "how": "With the bar on your upper back, sit your hips back and down until thighs are parallel, then drive up through your heels. 3-4 sets of 6-10.",
         "src": "",
-        "flag": true
+        "flag": true,
+        "img": "exercises/skelly-squat.png"
       },
       {
         "name": "Hip thrusts",
@@ -638,7 +686,8 @@ const MUSCLE_DATA = {
         "name": "Romanian deadlift",
         "how": "Soft knees, hinge at the hips with a flat back, lower the bar to mid-shin, then drive your hips forward to stand. 3 sets of 8-10.",
         "src": "",
-        "flag": true
+        "flag": true,
+        "img": "exercises/skelly-rdl.png"
       },
       {
         "name": "Bulgarian split squat",
@@ -655,7 +704,8 @@ const MUSCLE_DATA = {
         "name": "Kettlebell swings",
         "how": "Hinge, not squat. Snap your hips forward to swing the bell to chest height. 3 sets of 15. Power for the whole backside.",
         "src": "",
-        "flag": true
+        "flag": true,
+        "img": "exercises/skelly-kb-swing.png"
       }
     ]
   },
@@ -680,12 +730,14 @@ const MUSCLE_DATA = {
       {
         "name": "Squats",
         "how": "Feet shoulder-width, knees tracking over toes, sit back and down keeping chest up, drive through your whole foot to stand. 3 sets of 10-15.",
-        "src": "NHS"
+        "src": "NHS",
+        "img": "exercises/skelly-squat.png"
       },
       {
         "name": "Walking lunges",
         "how": "Take comfortable steps, lower until back knee hovers just above the floor, torso tall, front knee tracking over toes. 3 sets of 10 per leg.",
-        "src": "NHS"
+        "src": "NHS",
+        "img": "exercises/skelly-lunge.png"
       },
       {
         "name": "Leg press",
@@ -715,7 +767,8 @@ const MUSCLE_DATA = {
       {
         "name": "Squats",
         "how": "Feet shoulder-width, knees tracking over toes, sit back and down keeping chest up, drive through your whole foot to stand. 3 sets of 10-15.",
-        "src": "NHS"
+        "src": "NHS",
+        "img": "exercises/skelly-squat.png"
       },
       {
         "name": "Leg extensions",
@@ -751,7 +804,8 @@ const MUSCLE_DATA = {
       {
         "name": "Deep squats",
         "how": "Squat down only as deep as you can with heels down, knees tracking over toes and no knee or back pain, then stand with control. 3 sets of 8-12.",
-        "src": "NHS"
+        "src": "NHS",
+        "img": "exercises/skelly-squat.png"
       },
       {
         "name": "Step-ups",
@@ -870,10 +924,25 @@ const MUSCLE_DATA = {
     ],
     "workouts": [
       {
+        "name": "Deadlifts",
+        "how": "Hinge at the hips with a flat back, grip the bar and stand tall by driving your hips forward. The king of back builders. 3-4 sets of 5-8.",
+        "src": "",
+        "flag": true,
+        "img": "exercises/skelly-deadlift.png"
+      },
+      {
+        "name": "Kettlebell swings",
+        "how": "Hinge, not squat. Snap your hips forward to swing the bell to chest height. 3 sets of 15. Power for the whole backside.",
+        "src": "",
+        "flag": true,
+        "img": "exercises/skelly-kb-swing.png"
+      },
+      {
         "name": "Romanian deadlifts",
         "how": "Hinge at the hips with a slight knee bend, lowering the bar along your legs until you feel a deep hamstring stretch, then drive hips forward. 3 sets of 8-12.",
         "src": "",
-        "flag": true
+        "flag": true,
+        "img": "exercises/skelly-rdl.png"
       },
       {
         "name": "Lying leg curls",
@@ -1175,10 +1244,18 @@ const MUSCLE_DATA = {
     ],
     "workouts": [
       {
+        "name": "Kettlebell swings",
+        "how": "Hinge, not squat. Snap your hips forward to swing the bell to chest height. 3 sets of 15. Power for the whole backside.",
+        "src": "",
+        "flag": true,
+        "img": "exercises/skelly-kb-swing.png"
+      },
+      {
         "name": "Deadlifts",
         "how": "Hinge at the hips with a flat back, grip the bar and stand tall by driving your hips forward. The king of back builders. 3-4 sets of 5-8.",
         "src": "",
-        "flag": true
+        "flag": true,
+        "img": "exercises/skelly-deadlift.png"
       },
       {
         "name": "Superman holds",
@@ -1715,6 +1792,12 @@ const MUSCLE_DATA = {
     ],
     "workouts": [
       {
+        "name": "Dumbbell curls",
+        "how": "Curl dumbbells from your sides up to shoulder height, keeping elbows pinned to your ribs. Lower slowly. 3 sets of 10-12.",
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-curl.png"
+      },
+      {
         "name": "Hammer curls",
         "how": "Curl dumbbells with palms facing each other like holding hammers — this shifts the work to the brachialis. 3 sets of 10-12.",
         "src": "CDC/HHS"
@@ -1830,7 +1913,8 @@ const MUSCLE_DATA = {
       {
         "name": "Squats",
         "how": "Feet shoulder-width, knees tracking over toes, sit back and down keeping chest up, drive through your whole foot to stand. 3 sets of 10-15.",
-        "src": "NHS"
+        "src": "NHS",
+        "img": "exercises/skelly-squat.png"
       },
       {
         "name": "Leg press",
@@ -1840,7 +1924,8 @@ const MUSCLE_DATA = {
       {
         "name": "Walking lunges",
         "how": "Take comfortable steps, lower until back knee hovers just above the floor, torso tall, front knee tracking over toes. 3 sets of 10 per leg.",
-        "src": "NHS"
+        "src": "NHS",
+        "img": "exercises/skelly-lunge.png"
       }
     ]
   },
@@ -2047,7 +2132,8 @@ const MUSCLE_DATA = {
         "name": "Romanian deadlifts",
         "how": "Soft knees, hinge at the hips pushing your butt back, lower the weights along your legs until you feel the hamstrings load, then drive hips forward. 3 sets of 8-12.",
         "src": "",
-        "flag": true
+        "flag": true,
+        "img": "exercises/skelly-rdl.png"
       },
       {
         "name": "Lying leg curls",
@@ -2119,7 +2205,8 @@ const MUSCLE_DATA = {
         "name": "Romanian deadlifts",
         "how": "Hinge deep with a flat back, feeling the hamstrings stretch under load, then snap the hips through. 3 sets of 8-12.",
         "src": "",
-        "flag": true
+        "flag": true,
+        "img": "exercises/skelly-rdl.png"
       },
       {
         "name": "Nordic curls (assisted)",
