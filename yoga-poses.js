@@ -1,221 +1,783 @@
-// Basic yoga poses for the Yoga section. targets = MUSCLE_DATA keys,
-// tapped chips jump to that muscle on the 3D body.
 const YOGA_POSES = [
-  { name: "Mountain Pose", sanskrit: "Tadasana", level: "Beginner", hold: "30-60 sec",
-    targets: ["rectus_femoris", "gluteus_maximus", "rectus_abdominis"],
-    how: "Stand tall with feet together, arms at your sides, palms facing forward. Press through all four corners of your feet, lengthen your spine, roll your shoulders back and down, and breathe slow and deep.",
-    tip: "The foundation of every standing pose. Sounds like just standing — done right, your whole body wakes up." },
-  { name: "Child's Pose", sanskrit: "Balasana", level: "Beginner", hold: "1-3 min",
-    targets: ["latissimus_dorsi", "gluteus_maximus", "erector_spinae"],
-    how: "Kneel, big toes touching, knees wide. Sit your hips back toward your heels and fold forward, arms stretched out in front, forehead resting down. Breathe into your back.",
-    tip: "The universal rest pose. Great for a tight lower back — go easy if your knees complain." },
-  { name: "Cat-Cow", sanskrit: "Marjaryasana-Bitilasana", level: "Beginner", hold: "5-10 rounds",
-    targets: ["erector_spinae", "rectus_abdominis", "trapezius"],
-    how: "On hands and knees, inhale and drop your belly, lifting chest and tailbone (Cow). Exhale and round your spine to the ceiling, tucking chin and tailbone (Cat). Flow slowly with your breath.",
-    tip: "Best morning spine-waker there is. Move slow — this is mobility, not reps." },
-  { name: "Downward Facing Dog", sanskrit: "Adho Mukha Svanasana", level: "Beginner", hold: "30-60 sec",
-    targets: ["gastrocnemius", "biceps_femoris", "latissimus_dorsi", "deltoid"],
-    how: "From hands and knees, tuck your toes and lift your hips up and back into an upside-down V. Press the floor away, lengthen your spine, bend your knees as much as you need, heels reaching down.",
-    tip: "Bent knees + long spine beats straight legs + rounded back every time." },
-  { name: "Plank Pose", sanskrit: "Phalakasana", level: "Beginner", hold: "20-60 sec",
-    targets: ["rectus_abdominis", "deltoid", "serratus_anterior", "gluteus_maximus"],
-    how: "Push-up position: wrists under shoulders, body in one straight line head to heels. Squeeze glutes and belly like you're about to get poked, push the floor away so your upper back spreads.",
-    tip: "Hips sagging or piking means the set is over. Shorter + clean beats longer + sloppy." },
-  { name: "Cobra Pose", sanskrit: "Bhujangasana", level: "Beginner", hold: "15-30 sec",
-    targets: ["erector_spinae", "pectoralis_major", "rectus_abdominis"],
-    how: "Lie face down, hands under shoulders, elbows tucked. Press through your hands to lift your chest, keeping hips and legs on the floor and a soft bend in the elbows. Look forward, shoulders away from ears.",
-    tip: "Think chest up and forward, not just up. Stop if your lower back pinches." },
-  { name: "Sphinx Pose", sanskrit: "Salamba Bhujangasana", level: "Beginner", hold: "1-3 min",
-    targets: ["erector_spinae", "rectus_abdominis"],
-    how: "Lie face down and prop up on your forearms, elbows under shoulders. Let your lower back gently arch, legs relaxed behind you, breathe slow.",
-    tip: "Cobra's chill cousin — a gentle backbend you can actually relax into." },
-  { name: "Bridge Pose", sanskrit: "Setu Bandhasana", level: "Beginner", hold: "30-60 sec",
-    targets: ["gluteus_maximus", "biceps_femoris", "erector_spinae"],
-    how: "Lie on your back, knees bent, feet flat hip-width. Press through your heels and lift your hips until knees, hips and shoulders form a line. Squeeze glutes at the top, chest open.",
-    tip: "Push through heels, not toes, to keep it in the glutes instead of the quads." },
-  { name: "Chair Pose", sanskrit: "Utkatasana", level: "Beginner", hold: "30-45 sec",
-    targets: ["rectus_femoris", "vastus_lateralis", "gluteus_maximus", "deltoid"],
-    how: "Feet together, sit your hips back and down like a chair is behind you, arms reaching up by your ears. Chest lifted, weight in your heels, knees behind toes.",
-    tip: "Looks easy, burns like a squat hold. That's the point." },
-  { name: "Warrior I", sanskrit: "Virabhadrasana I", level: "Beginner", hold: "30-45 sec/side",
-    targets: ["rectus_femoris", "gluteus_maximus", "gastrocnemius", "deltoid"],
-    how: "Step one foot back, back heel down at an angle, front knee bent over the ankle. Square your hips forward, reach both arms overhead, chest tall.",
-    tip: "Shorten your stance if your hips won't square up — form over depth." },
-  { name: "Warrior II", sanskrit: "Virabhadrasana II", level: "Beginner", hold: "30-45 sec/side",
-    targets: ["rectus_femoris", "vastus_lateralis", "deltoid", "adductor_longus"],
-    how: "Wide stance, front foot turned out, front knee bent over ankle. Arms stretch out over both legs at shoulder height, gaze over your front fingertips, torso upright.",
-    tip: "Front thigh working toward parallel is the goal — build up to it." },
-  { name: "Reverse Warrior", sanskrit: "Viparita Virabhadrasana", level: "Beginner", hold: "20-30 sec/side",
-    targets: ["external_oblique", "latissimus_dorsi", "rectus_femoris"],
-    how: "From Warrior II, flip your front palm up and reach that arm up and back over your head, back hand sliding down your back leg. Keep the front knee bent.",
-    tip: "A side-body opener hiding inside a leg burner." },
-  { name: "Triangle Pose", sanskrit: "Trikonasana", level: "Beginner", hold: "30-45 sec/side",
-    targets: ["biceps_femoris", "external_oblique", "adductor_longus"],
-    how: "Wide stance, front foot out, both legs straight. Hinge from the hip and reach your front hand down to shin, ankle or floor, other arm straight up. Chest open to the side wall.",
-    tip: "Hand on your shin is not cheating — a long spine is the whole pose." },
-  { name: "Extended Side Angle", sanskrit: "Utthita Parsvakonasana", level: "Intermediate", hold: "30-45 sec/side",
-    targets: ["external_oblique", "rectus_femoris", "gluteus_medius"],
-    how: "From Warrior II, rest your front forearm on your front thigh (or hand to floor) and sweep the top arm over your ear, making one long line from back heel to fingertips.",
-    tip: "That long diagonal line is the pose — reach, don't collapse." },
-  { name: "Tree Pose", sanskrit: "Vrksasana", level: "Beginner", hold: "30-60 sec/side",
-    targets: ["gluteus_medius", "gastrocnemius", "adductor_longus"],
-    how: "Stand on one leg, place the other foot on your inner calf or thigh (never on the knee), knee open to the side. Hands at heart center or branches overhead. Fix your eyes on one still point.",
-    tip: "Wobbling is the workout. Foot low on the calf is a legit version." },
-  { name: "Eagle Pose", sanskrit: "Garudasana", level: "Intermediate", hold: "20-30 sec/side",
-    targets: ["deltoid", "trapezius", "gluteus_medius", "gastrocnemius"],
-    how: "Wrap one arm under the other, palms pressing together. Cross one thigh over the other and hook the foot behind your calf if it goes. Sit down a little, elbows lifted.",
-    tip: "Balance + shoulder stretch in one knot. Unwind slowly, you will feel it." },
-  { name: "Warrior III", sanskrit: "Virabhadrasana III", level: "Intermediate", hold: "20-30 sec/side",
-    targets: ["gluteus_maximus", "biceps_femoris", "erector_spinae"],
-    how: "Balance on one leg and hinge forward, back leg lifting straight behind you, arms reaching forward — body making a T shape, hips level, standing leg strong.",
-    tip: "Hands on a wall or chair first. Level hips matter more than height." },
-  { name: "Half Moon Pose", sanskrit: "Ardha Chandrasana", level: "Intermediate", hold: "20-30 sec/side",
-    targets: ["gluteus_medius", "biceps_femoris", "external_oblique"],
-    how: "From Triangle, bend the front knee, plant the front hand on the floor or a block ahead of you, and float the back leg up level with your hip. Top arm reaches up, chest open.",
-    tip: "A block under the bottom hand makes this 10x more doable." },
-  { name: "Dancer Pose", sanskrit: "Natarajasana", level: "Intermediate", hold: "20-30 sec/side",
-    targets: ["rectus_femoris", "gluteus_maximus", "erector_spinae", "deltoid"],
-    how: "Stand on one leg, bend the other knee and grab the inside of that foot behind you. Kick the foot up and back as you hinge forward, free arm reaching ahead.",
-    tip: "Kick into your hand — the leg lift creates the backbend." },
-  { name: "Standing Forward Fold", sanskrit: "Uttanasana", level: "Beginner", hold: "30-60 sec",
-    targets: ["biceps_femoris", "gastrocnemius", "erector_spinae"],
-    how: "Feet hip-width, hinge from the hips and fold forward, hands to floor or opposite elbows. Bend knees generously, let your head hang heavy, sway a little side to side.",
-    tip: "Ragdoll energy. Roll up slowly — head rush is real." },
-  { name: "Wide-Leg Forward Fold", sanskrit: "Prasarita Padottanasana", level: "Beginner", hold: "30-60 sec",
-    targets: ["adductor_longus", "biceps_femoris", "gluteus_maximus"],
-    how: "Feet wide and parallel, hinge and fold forward, hands walking back between your feet. Crown of the head reaching down, hips stacked over ankles.",
-    tip: "Inner thighs and hamstrings get it at the same time here." },
-  { name: "Pyramid Pose", sanskrit: "Parsvottanasana", level: "Intermediate", hold: "30 sec/side",
-    targets: ["biceps_femoris", "gastrocnemius", "gluteus_maximus"],
-    how: "Short stance, back foot angled, hips squared forward. Hinge over your straight front leg with a flat back, hands on floor, blocks or shins.",
-    tip: "The hamstring stretch that humbles everybody. Micro-bend the front knee." },
-  { name: "Low Lunge", sanskrit: "Anjaneyasana", level: "Beginner", hold: "30-45 sec/side",
-    targets: ["rectus_femoris", "gluteus_maximus", "gastrocnemius"],
-    how: "One foot forward, back knee down, front knee over ankle. Sink hips forward and down, torso tall, arms overhead or hands on front thigh.",
-    tip: "The hip-flexor opener desk workers need most. Pad the back knee." },
-  { name: "Crescent Lunge", sanskrit: "Ashta Chandrasana", level: "Intermediate", hold: "30 sec/side",
-    targets: ["rectus_femoris", "gluteus_maximus", "gastrocnemius", "deltoid"],
-    how: "Like Low Lunge but back heel lifted, back leg straight and strong, arms overhead. Hips square, front thigh toward parallel.",
-    tip: "Balance, legs and lungs all at once. Shorten the stance to survive it." },
-  { name: "Goddess Pose", sanskrit: "Utkata Konasana", level: "Beginner", hold: "30-45 sec",
-    targets: ["adductor_longus", "gluteus_maximus", "rectus_femoris"],
-    how: "Wide stance, toes turned out, sink hips down in line with knees, knees tracking over toes. Arms bent in a cactus shape, chest tall.",
-    tip: "Inner thighs + glutes on fire. Pulse small at the bottom if you hate yourself." },
-  { name: "Garland Squat", sanskrit: "Malasana", level: "Beginner", hold: "30-60 sec",
-    targets: ["adductor_longus", "gluteus_maximus", "gastrocnemius"],
-    how: "Feet wider than hips, toes out, sink into a deep squat. Elbows press knees open, hands at heart center, chest lifted. Heels down or on a rolled towel.",
-    tip: "The deep squat humans were built for. Ankles and hips open up fast with practice." },
-  { name: "Pigeon Pose", sanskrit: "Eka Pada Rajakapotasana", level: "Intermediate", hold: "1-2 min/side",
-    targets: ["gluteus_maximus", "gluteus_medius", "rectus_femoris"],
-    how: "Front shin angled across the mat, back leg long behind you, hips squared. Stay upright on hands or fold forward over the front leg and breathe into the outer hip.",
-    tip: "The famous hip opener. Knee pain means back off — use Figure-Four instead." },
-  { name: "Figure-Four Stretch", sanskrit: "Supta Kapotasana", level: "Beginner", hold: "1 min/side",
-    targets: ["gluteus_maximus", "gluteus_medius"],
-    how: "Lie on your back, cross one ankle over the opposite thigh, and pull that thigh toward your chest until you feel the outer hip stretch. Head and shoulders relaxed down.",
-    tip: "Pigeon's gentle twin — same target, way kinder to knees." },
-  { name: "Seated Forward Fold", sanskrit: "Paschimottanasana", level: "Beginner", hold: "1-2 min",
-    targets: ["biceps_femoris", "gastrocnemius", "erector_spinae"],
-    how: "Sit with legs straight, hinge from the hips and reach toward your feet, back long. Grab shins, ankles or feet — wherever you land with a flat back. Breathe and soften.",
-    tip: "Chest toward thighs beats forehead toward knees." },
-  { name: "Butterfly Pose", sanskrit: "Baddha Konasana", level: "Beginner", hold: "1-2 min",
-    targets: ["adductor_longus", "gluteus_medius"],
-    how: "Sit tall, soles of feet together, knees dropped open. Hold your feet, lengthen your spine, then hinge forward from the hips as far as feels good.",
-    tip: "Don't bounce the knees down. Gravity + time does the work." },
-  { name: "Boat Pose", sanskrit: "Navasana", level: "Intermediate", hold: "20-30 sec",
-    targets: ["rectus_abdominis", "rectus_femoris"],
-    how: "Sit, lean back slightly, lift legs and chest into a V shape, arms reaching forward parallel to the floor. Shins parallel to floor is the starter version; straighten legs to level up.",
-    tip: "Chest lifted is everything — if your back rounds, bend the knees." },
-  { name: "Locust Pose", sanskrit: "Salabhasana", level: "Beginner", hold: "20-30 sec",
-    targets: ["erector_spinae", "gluteus_maximus", "biceps_femoris"],
-    how: "Lie face down, arms by your sides. Lift chest, arms and legs off the floor at once, squeezing glutes and back, gaze down so your neck stays long.",
-    tip: "Small lift, big squeeze. The whole back side of you switches on." },
-  { name: "Bow Pose", sanskrit: "Dhanurasana", level: "Intermediate", hold: "20-30 sec",
-    targets: ["erector_spinae", "rectus_femoris", "pectoralis_major"],
-    how: "Lie face down, bend knees and grab your ankles. Kick feet into hands to lift chest and thighs, rocking gently on your belly.",
-    tip: "Front body opens, back body works. Skip it if your lower back is cranky." },
-  { name: "Camel Pose", sanskrit: "Ustrasana", level: "Intermediate", hold: "20-30 sec",
-    targets: ["rectus_femoris", "pectoralis_major", "rectus_abdominis"],
-    how: "Kneel tall, hands on lower back, lift your chest and lean back, reaching hands to heels if they go. Hips press forward over knees, head back only if your neck is happy.",
-    tip: "Biggest front-body opener on the list. Come out slowly, sit a second after." },
-  { name: "Thread the Needle", sanskrit: "Parsva Balasana", level: "Beginner", hold: "45-60 sec/side",
-    targets: ["trapezius", "deltoid", "latissimus_dorsi"],
-    how: "On hands and knees, slide one arm under your chest, palm up, shoulder and ear resting down. Other hand presses the floor or reaches overhead.",
-    tip: "Upper-back and shoulder tension melts here. A favorite for desk necks." },
-  { name: "Puppy Pose", sanskrit: "Uttana Shishosana", level: "Beginner", hold: "45-60 sec",
-    targets: ["latissimus_dorsi", "pectoralis_major", "deltoid"],
-    how: "From hands and knees, walk hands forward and melt your chest toward the floor, hips staying over knees, forehead down.",
-    tip: "Downward Dog's lazy sibling — all the shoulder opening, none of the leg work." },
-  { name: "Happy Baby", sanskrit: "Ananda Balasana", level: "Beginner", hold: "1-2 min",
-    targets: ["adductor_longus", "gluteus_maximus", "biceps_femoris"],
-    how: "Lie on your back, grab the outsides of your feet, knees bent toward armpits, shins vertical. Rock gently side to side, lower back heavy on the floor.",
-    tip: "Looks goofy, feels amazing on hips and lower back." },
-  { name: "Legs Up the Wall", sanskrit: "Viparita Karani", level: "Beginner", hold: "3-5 min",
-    targets: ["biceps_femoris", "gastrocnemius"],
-    how: "Sit sideways against a wall, swing legs up it and lie back, arms relaxed. Scoot hips as close to the wall as comfortable. Just breathe.",
-    tip: "The laziest pose with the biggest payoff — tired legs and racing mind both settle." },
-  { name: "Corpse Pose", sanskrit: "Savasana", level: "Beginner", hold: "3-5 min",
-    targets: ["rectus_abdominis", "trapezius"],
-    how: "Lie flat on your back, legs apart, arms by your sides palms up. Close your eyes, let every muscle go heavy, breathe naturally. Do nothing, on purpose.",
-    tip: "Every practice ends here. The stillness is where it all sinks in." }
-  ,{ name: "Dolphin Pose", sanskrit: "Ardha Pincha Mayurasana", level: "Intermediate", hold: "30-45 sec",
-    targets: ["deltoid", "trapezius", "biceps_femoris", "gastrocnemius"],
-    how: "Forearms on the floor, elbows under shoulders, hips lifted like Downward Dog but on forearms. Walk feet in, press forearms down, head off the floor between your arms.",
-    tip: "The gateway to forearm stand. Shoulders will shake — that's them getting strong." },
-  { name: "Side Plank", sanskrit: "Vasisthasana", level: "Intermediate", hold: "20-30 sec/side",
-    targets: ["external_oblique", "deltoid", "gluteus_medius"],
-    how: "From plank, roll onto one hand and the outer edge of that foot, stacking feet or staggering them. Top arm reaches up, hips lifted, body one long line.",
-    tip: "Drop the bottom knee for the starter version. Hips sagging = set over." },
-  { name: "Revolved Triangle", sanskrit: "Parivrtta Trikonasana", level: "Intermediate", hold: "20-30 sec/side",
-    targets: ["biceps_femoris", "external_oblique", "gluteus_maximus"],
-    how: "Short stance, hips squared forward. Hinge over your front leg and plant the opposite hand by your front foot, other arm reaching up, chest twisting open.",
-    tip: "Balance + twist + hamstring all at once. A block under the bottom hand saves it." },
-  { name: "Wild Thing", sanskrit: "Camatkarasana", level: "Intermediate", hold: "20-30 sec/side",
-    targets: ["pectoralis_major", "deltoid", "gluteus_maximus", "rectus_femoris"],
-    how: "From Side Plank, step the top foot behind you, lift hips high and flip your chest open to the ceiling, top arm reaching back overhead.",
-    tip: "A backbend that feels like showing off. Warm up shoulders and hips first." },
-  { name: "Crow Pose", sanskrit: "Bakasana", level: "Advanced", hold: "10-30 sec",
-    targets: ["deltoid", "triceps_brachii", "rectus_abdominis", "serratus_anterior"],
-    how: "Squat down, hands flat shoulder-width, elbows bent like a shelf. Knees nestle high on your upper arms, lean forward slowly until feet float off the floor, gaze ahead not down.",
-    tip: "Put a pillow in front of your face the first week. Everyone faceplants learning crow." },
-  { name: "Wheel Pose", sanskrit: "Urdhva Dhanurasana", level: "Advanced", hold: "15-30 sec",
-    targets: ["erector_spinae", "deltoid", "gluteus_maximus", "rectus_femoris"],
-    how: "Lie on your back, hands by your ears fingers pointing to shoulders, feet flat. Press through hands and feet to lift into a full backbend, arms and legs straightening, chest pushing through.",
-    tip: "Bridge and Camel first for a few weeks. Wrists and shoulders need the prep." },
-  { name: "King Pigeon Pose", sanskrit: "Eka Pada Rajakapotasana II", level: "Advanced", hold: "30 sec/side",
-    targets: ["rectus_femoris", "gluteus_maximus", "pectoralis_major", "erector_spinae"],
-    how: "From Pigeon, bend the back knee and reach back with both hands to catch the foot, lifting chest into a backbend, foot drawing toward your head.",
-    tip: "Hip flexor + quad + chest all maxed. A strap around the foot bridges the gap." },
-  { name: "Compass Pose", sanskrit: "Parivrtta Surya Yantrasana", level: "Advanced", hold: "20-30 sec/side",
-    targets: ["biceps_femoris", "adductor_longus", "external_oblique", "deltoid"],
-    how: "Seated, one leg bent with foot flat, other leg lifted. Duck your shoulder under the lifted leg, grab the foot with the opposite hand and straighten the leg up beside your head.",
-    tip: "Hamstring flexibility is the whole game here. Bend the top knee until it isn't." },
-  { name: "Firefly Pose", sanskrit: "Tittibhasana", level: "Advanced", hold: "10-20 sec",
-    targets: ["triceps_brachii", "rectus_abdominis", "adductor_longus", "biceps_femoris"],
-    how: "Squat with feet wide, hands planted behind your heels. Sit back onto your upper arms, then straighten both legs out in front of you, feet flexed, balancing on hands.",
-    tip: "Crow's harder cousin. Blocks under your hands buy you clearance." },
-  { name: "Eight-Angle Pose", sanskrit: "Astavakrasana", level: "Advanced", hold: "10-20 sec/side",
-    targets: ["triceps_brachii", "rectus_abdominis", "adductor_longus", "deltoid"],
-    how: "Hook one leg high over your shoulder, hands planted, lift your seat, cross ankles. Bend elbows like chaturanga and extend both legs out to the side.",
-    tip: "Looks impossible, mostly leverage. If you can crow, you can learn this." },
-  { name: "Standing Split", sanskrit: "Urdhva Prasarita Eka Padasana", level: "Advanced", hold: "20-30 sec/side",
-    targets: ["biceps_femoris", "gluteus_maximus", "gastrocnemius"],
-    how: "From a forward fold, shift weight into one leg and lift the other straight up behind you, hands on floor or holding the standing ankle, hips squared down.",
-    tip: "Wall behind you for balance. The standing leg hamstring does the real work." },
-  { name: "Supported Headstand", sanskrit: "Salamba Sirsasana", level: "Advanced", hold: "30-60 sec",
-    targets: ["deltoid", "trapezius", "rectus_abdominis", "gluteus_maximus"],
-    how: "Interlace fingers, forearms down, crown of head in the basket of your hands. Walk feet in, lift hips, then float legs up one at a time against a wall. Most weight stays in forearms, not neck.",
-    tip: "Wall first, always. Any neck pain = come down immediately, no exceptions." },
-  { name: "Forearm Stand", sanskrit: "Pincha Mayurasana", level: "Advanced", hold: "15-30 sec",
-    targets: ["deltoid", "trapezius", "rectus_abdominis", "gluteus_maximus"],
-    how: "From Dolphin against a wall, walk feet in and kick one leg up to the wall, then the other. Press forearms down hard, ribs in, glutes squeezed, find the balance point.",
-    tip: "Dolphin holds for a month first. Shoulder strength is the entry ticket." },
-  { name: "Handstand Prep", sanskrit: "Adho Mukha Vrksasana", level: "Advanced", hold: "20-40 sec",
-    targets: ["deltoid", "triceps_brachii", "serratus_anterior", "rectus_abdominis"],
-    how: "Hands on floor near a wall, walk feet up the wall into an L shape, hips over shoulders. Practice shifting weight and lifting one foot off the wall at a time.",
-    tip: "Wall L-holds build the strength safely. Kick-ups come later — wrists warm up first." },
-  { name: "Lotus Pose", sanskrit: "Padmasana", level: "Advanced", hold: "1-3 min",
-    targets: ["adductor_longus", "gluteus_medius", "gluteus_maximus"],
-    how: "Seated, place each foot on the opposite thigh, soles up, knees dropping toward the floor. Spine tall, hands resting on knees. Only go here if hips rotate freely.",
-    tip: "Never force lotus — knees pay for tight hips. Half lotus or cross-legged is fine forever." }
-
+  {
+    "name": "Mountain Pose",
+    "sanskrit": "Tadasana",
+    "level": "Beginner",
+    "hold": "30-60 sec",
+    "targets": [
+      "rectus_femoris",
+      "gluteus_maximus",
+      "rectus_abdominis"
+    ],
+    "how": "Stand tall with feet together, arms at your sides, palms facing forward. Press through all four corners of your feet, lengthen your spine, roll your shoulders back and down, and breathe slow and deep.",
+    "tip": "The foundation of every standing pose. Sounds like just standing — done right, your whole body wakes up.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Child's Pose",
+    "sanskrit": "Balasana",
+    "level": "Beginner",
+    "hold": "1-3 min",
+    "targets": [
+      "latissimus_dorsi",
+      "gluteus_maximus",
+      "erector_spinae"
+    ],
+    "how": "Kneel, big toes touching, knees wide. Sit hips toward heels, fold forward, arms stretched out, forehead down (or on hands). Breathe into your back. Tip: Rest pose; cushion knees/ankles, go easy with knee problems or pregnancy — widen knees.",
+    "tip": "The universal rest pose. Great for a tight lower back — go easy if your knees complain.",
+    "src": "NHS"
+  },
+  {
+    "name": "Cat-Cow",
+    "sanskrit": "Marjaryasana-Bitilasana",
+    "level": "Beginner",
+    "hold": "5-10 rounds",
+    "targets": [
+      "erector_spinae",
+      "rectus_abdominis",
+      "trapezius"
+    ],
+    "how": "On hands and knees, inhale and drop your belly, lifting chest and tailbone (Cow). Exhale and round your spine to the ceiling, tucking chin and tailbone (Cat). Flow slowly with your breath.",
+    "tip": "Best morning spine-waker there is. Move slow — this is mobility, not reps.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Downward Facing Dog",
+    "sanskrit": "Adho Mukha Svanasana",
+    "level": "Beginner",
+    "hold": "30-60 sec",
+    "targets": [
+      "gastrocnemius",
+      "biceps_femoris",
+      "latissimus_dorsi",
+      "deltoid"
+    ],
+    "how": "From hands and knees, tuck toes and lift hips up and back into an upside-down V. Press floor away, lengthen spine, bend knees as needed, heels reaching down. Tip: Head-down pose — come out if dizzy; ask a clinician first with glaucoma, uncontrolled blood pressure, or pregnancy.",
+    "tip": "Bent knees + long spine beats straight legs + rounded back every time.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Plank Pose",
+    "sanskrit": "Phalakasana",
+    "level": "Beginner",
+    "hold": "20-60 sec",
+    "targets": [
+      "rectus_abdominis",
+      "deltoid",
+      "serratus_anterior",
+      "gluteus_maximus"
+    ],
+    "how": "Push-up position: wrists under shoulders, body in one straight line head to heels. Squeeze glutes and belly like you're about to get poked, push the floor away so your upper back spreads.",
+    "tip": "Hips sagging or piking means the set is over. Shorter + clean beats longer + sloppy.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Cobra Pose",
+    "sanskrit": "Bhujangasana",
+    "level": "Beginner",
+    "hold": "15-30 sec",
+    "targets": [
+      "erector_spinae",
+      "pectoralis_major",
+      "rectus_abdominis"
+    ],
+    "how": "Lie face down, hands under shoulders, elbows tucked. Press through your hands to lift your chest, keeping hips and legs on the floor and a soft bend in the elbows. Look forward, shoulders away from ears.",
+    "tip": "Think chest up and forward, not just up. Stop if your lower back pinches.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Sphinx Pose",
+    "sanskrit": "Salamba Bhujangasana",
+    "level": "Beginner",
+    "hold": "1-3 min",
+    "targets": [
+      "erector_spinae",
+      "rectus_abdominis"
+    ],
+    "how": "Lie face down and prop up on your forearms, elbows under shoulders. Let your lower back gently arch, legs relaxed behind you, breathe slow.",
+    "tip": "Cobra's chill cousin — a gentle backbend you can actually relax into.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Bridge Pose",
+    "sanskrit": "Setu Bandhasana",
+    "level": "Beginner",
+    "hold": "30-60 sec",
+    "targets": [
+      "gluteus_maximus",
+      "biceps_femoris",
+      "erector_spinae"
+    ],
+    "how": "Lie on your back, knees bent, feet flat hip-width. Press through your heels and lift your hips until knees, hips and shoulders form a line. Squeeze glutes at the top, chest open.",
+    "tip": "Push through heels, not toes, to keep it in the glutes instead of the quads.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Chair Pose",
+    "sanskrit": "Utkatasana",
+    "level": "Beginner",
+    "hold": "30-45 sec",
+    "targets": [
+      "rectus_femoris",
+      "vastus_lateralis",
+      "gluteus_maximus",
+      "deltoid"
+    ],
+    "how": "Feet together, sit your hips back and down like a chair is behind you, arms reaching up by your ears. Chest lifted, weight in your heels, knees behind toes.",
+    "tip": "Looks easy, burns like a squat hold. That's the point.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Warrior I",
+    "sanskrit": "Virabhadrasana I",
+    "level": "Beginner",
+    "hold": "30-45 sec/side",
+    "targets": [
+      "rectus_femoris",
+      "gluteus_maximus",
+      "gastrocnemius",
+      "deltoid"
+    ],
+    "how": "Step one foot back, back heel down at an angle, front knee bent over the ankle. Square your hips forward, reach both arms overhead, chest tall.",
+    "tip": "Shorten your stance if your hips won't square up — form over depth.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Warrior II",
+    "sanskrit": "Virabhadrasana II",
+    "level": "Beginner",
+    "hold": "30-45 sec/side",
+    "targets": [
+      "rectus_femoris",
+      "vastus_lateralis",
+      "deltoid",
+      "adductor_longus"
+    ],
+    "how": "Wide stance, front foot turned out, front knee bent over ankle. Arms stretch out over both legs at shoulder height, gaze over your front fingertips, torso upright.",
+    "tip": "Front thigh working toward parallel is the goal — build up to it.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Reverse Warrior",
+    "sanskrit": "Viparita Virabhadrasana",
+    "level": "Beginner",
+    "hold": "20-30 sec/side",
+    "targets": [
+      "external_oblique",
+      "latissimus_dorsi",
+      "rectus_femoris"
+    ],
+    "how": "From Warrior II, flip your front palm up and reach that arm up and back over your head, back hand sliding down your back leg. Keep the front knee bent.",
+    "tip": "A side-body opener hiding inside a leg burner.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Triangle Pose",
+    "sanskrit": "Trikonasana",
+    "level": "Beginner",
+    "hold": "30-45 sec/side",
+    "targets": [
+      "biceps_femoris",
+      "external_oblique",
+      "adductor_longus"
+    ],
+    "how": "Wide stance, front foot out, both legs straight. Hinge from the hip and reach your front hand down to shin, ankle or floor, other arm straight up. Chest open to the side wall.",
+    "tip": "Hand on your shin is not cheating — a long spine is the whole pose.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Extended Side Angle",
+    "sanskrit": "Utthita Parsvakonasana",
+    "level": "Intermediate",
+    "hold": "30-45 sec/side",
+    "targets": [
+      "external_oblique",
+      "rectus_femoris",
+      "gluteus_medius"
+    ],
+    "how": "From Warrior II, rest your front forearm on your front thigh (or hand to floor) and sweep the top arm over your ear, making one long line from back heel to fingertips.",
+    "tip": "That long diagonal line is the pose — reach, don't collapse.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Tree Pose",
+    "sanskrit": "Vrksasana",
+    "level": "Beginner",
+    "hold": "30-60 sec/side",
+    "targets": [
+      "gluteus_medius",
+      "gastrocnemius",
+      "adductor_longus"
+    ],
+    "how": "Stand on one leg, place the other foot on your inner calf or thigh (never on the knee), knee open to the side. Hands at heart center or branches overhead. Fix your eyes on one still point.",
+    "tip": "Wobbling is the workout. Foot low on the calf is a legit version.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Eagle Pose",
+    "sanskrit": "Garudasana",
+    "level": "Intermediate",
+    "hold": "20-30 sec/side",
+    "targets": [
+      "deltoid",
+      "trapezius",
+      "gluteus_medius",
+      "gastrocnemius"
+    ],
+    "how": "Wrap one arm under the other, palms pressing. Cross one thigh over the other, foot hooked behind calf only if it goes easily. Sit down a little near support. Tip: Fall risk — practice by a wall; unwind slowly.",
+    "tip": "Balance + shoulder stretch in one knot. Unwind slowly, you will feel it.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Warrior III",
+    "sanskrit": "Virabhadrasana III",
+    "level": "Intermediate",
+    "hold": "20-30 sec/side",
+    "targets": [
+      "gluteus_maximus",
+      "biceps_femoris",
+      "erector_spinae"
+    ],
+    "how": "Balance on one leg by a wall/chair, hinge forward, back leg lifting behind, arms forward or on support — body in a T, hips level. Tip: Support first; level hips over height. Skip unsupported with balance problems.",
+    "tip": "Hands on a wall or chair first. Level hips matter more than height.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Half Moon Pose",
+    "sanskrit": "Ardha Chandrasana",
+    "level": "Intermediate",
+    "hold": "20-30 sec/side",
+    "targets": [
+      "gluteus_medius",
+      "biceps_femoris",
+      "external_oblique"
+    ],
+    "how": "From Triangle by a wall, bend front knee, hand on block/floor ahead, float back leg to hip height, top arm up. Tip: Block + wall make it doable; skip unsupported with balance problems.",
+    "tip": "A block under the bottom hand makes this 10x more doable.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Dancer Pose",
+    "sanskrit": "Natarajasana",
+    "level": "Intermediate",
+    "hold": "20-30 sec/side",
+    "targets": [
+      "rectus_femoris",
+      "gluteus_maximus",
+      "erector_spinae",
+      "deltoid"
+    ],
+    "how": "Stand on one leg near support, bend other knee, grab inside of foot behind you (or strap). Kick foot up/back as you hinge forward, free arm ahead. Tip: Backbend+balance — go easy with back/shoulder problems; wall first.",
+    "tip": "Kick into your hand — the leg lift creates the backbend.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Standing Forward Fold",
+    "sanskrit": "Uttanasana",
+    "level": "Beginner",
+    "hold": "30-60 sec",
+    "targets": [
+      "biceps_femoris",
+      "gastrocnemius",
+      "erector_spinae"
+    ],
+    "how": "Feet hip-width, hinge from hips and fold forward, hands to floor or opposite elbows. Bend knees generously, head hangs, sway a little. Tip: Roll up slowly. Head-down — skip or modify with glaucoma, uncontrolled BP, dizziness, or back/leg pain.",
+    "tip": "Ragdoll energy. Roll up slowly — head rush is real.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Wide-Leg Forward Fold",
+    "sanskrit": "Prasarita Padottanasana",
+    "level": "Beginner",
+    "hold": "30-60 sec",
+    "targets": [
+      "adductor_longus",
+      "biceps_femoris",
+      "gluteus_maximus"
+    ],
+    "how": "Feet wide and parallel, hinge and fold forward, hands walking back between feet, crown reaching down, hips over ankles. Bend knees if hamstrings/back complain. Tip: Head-down pose — same glaucoma/BP/dizziness cautions; come up slowly.",
+    "tip": "Inner thighs and hamstrings get it at the same time here.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Pyramid Pose",
+    "sanskrit": "Parsvottanasana",
+    "level": "Intermediate",
+    "hold": "30 sec/side",
+    "targets": [
+      "biceps_femoris",
+      "gastrocnemius",
+      "gluteus_maximus"
+    ],
+    "how": "Short stance, back foot angled, hips squared forward. Hinge over your straight front leg with a flat back, hands on floor, blocks or shins.",
+    "tip": "The hamstring stretch that humbles everybody. Micro-bend the front knee.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Low Lunge",
+    "sanskrit": "Anjaneyasana",
+    "level": "Beginner",
+    "hold": "30-45 sec/side",
+    "targets": [
+      "rectus_femoris",
+      "gluteus_maximus",
+      "gastrocnemius"
+    ],
+    "how": "One foot forward, back knee down, front knee over ankle. Sink hips forward and down, torso tall, arms overhead or hands on front thigh.",
+    "tip": "The hip-flexor opener desk workers need most. Pad the back knee.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Crescent Lunge",
+    "sanskrit": "Ashta Chandrasana",
+    "level": "Intermediate",
+    "hold": "30 sec/side",
+    "targets": [
+      "rectus_femoris",
+      "gluteus_maximus",
+      "gastrocnemius",
+      "deltoid"
+    ],
+    "how": "Like Low Lunge but back heel lifted, back leg straight and strong, arms overhead. Hips square, front thigh toward parallel.",
+    "tip": "Balance, legs and lungs all at once. Shorten the stance to survive it.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Goddess Pose",
+    "sanskrit": "Utkata Konasana",
+    "level": "Beginner",
+    "hold": "30-45 sec",
+    "targets": [
+      "adductor_longus",
+      "gluteus_maximus",
+      "rectus_femoris"
+    ],
+    "how": "Wide stance, toes turned out, sink hips down in line with knees, knees tracking over toes. Arms bent in a cactus shape, chest tall.",
+    "tip": "Inner thighs + glutes on fire. Pulse small at the bottom if you hate yourself.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Garland Squat",
+    "sanskrit": "Malasana",
+    "level": "Beginner",
+    "hold": "30-60 sec",
+    "targets": [
+      "adductor_longus",
+      "gluteus_maximus",
+      "gastrocnemius"
+    ],
+    "how": "Feet wider than hips, toes out, sink into a deep squat holding support if needed. Elbows press knees open gently, chest lifted, heels down or on a towel. Tip: Skip deep range with knee/hip problems; come up using hands if dizzy.",
+    "tip": "The deep squat humans were built for. Ankles and hips open up fast with practice.",
+    "src": "NHS"
+  },
+  {
+    "name": "Pigeon Pose",
+    "sanskrit": "Eka Pada Rajakapotasana",
+    "level": "Intermediate",
+    "hold": "1-2 min/side",
+    "targets": [
+      "gluteus_maximus",
+      "gluteus_medius",
+      "rectus_femoris"
+    ],
+    "how": "Front shin angled across mat, back leg long, hips squared with a cushion under the front hip if needed. Stay upright or fold forward gently. Tip: Knee pain means back off — use Figure-Four. Go easy with hip/knee injury history.",
+    "tip": "The famous hip opener. Knee pain means back off — use Figure-Four instead.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Figure-Four Stretch",
+    "sanskrit": "Supta Kapotasana",
+    "level": "Beginner",
+    "hold": "1 min/side",
+    "targets": [
+      "gluteus_maximus",
+      "gluteus_medius"
+    ],
+    "how": "Lie on your back, cross one ankle over the opposite thigh, and pull that thigh toward your chest until you feel the outer hip stretch. Head and shoulders relaxed down.",
+    "tip": "Pigeon's gentle twin — same target, way kinder to knees.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Seated Forward Fold",
+    "sanskrit": "Paschimottanasana",
+    "level": "Beginner",
+    "hold": "1-2 min",
+    "targets": [
+      "biceps_femoris",
+      "gastrocnemius",
+      "erector_spinae"
+    ],
+    "how": "Sit with legs straight (knees soft), hinge from hips and reach toward feet with a long back. Grab shins/ankles/feet where you land flat-backed; breathe and soften, never bounce or force. Tip: Chest toward thighs beats forehead to knees. Go easy with back pain or osteoporosis.",
+    "tip": "Chest toward thighs beats forehead toward knees.",
+    "src": "NHS"
+  },
+  {
+    "name": "Butterfly Pose",
+    "sanskrit": "Baddha Konasana",
+    "level": "Beginner",
+    "hold": "1-2 min",
+    "targets": [
+      "adductor_longus",
+      "gluteus_medius"
+    ],
+    "how": "Sit tall, soles of feet together, knees dropped open. Hold your feet, lengthen your spine, then hinge forward from the hips as far as feels good.",
+    "tip": "Don't bounce the knees down. Gravity + time does the work.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Boat Pose",
+    "sanskrit": "Navasana",
+    "level": "Intermediate",
+    "hold": "20-30 sec",
+    "targets": [
+      "rectus_abdominis",
+      "rectus_femoris"
+    ],
+    "how": "Sit, lean back slightly, lift legs and chest into a V, arms forward. Shins parallel is the starter; straighten legs only if back stays long. Breathe normally, no breath-holding. Tip: If back rounds or hurts, bend knees or put feet down.",
+    "tip": "Chest lifted is everything — if your back rounds, bend the knees.",
+    "src": "NHS"
+  },
+  {
+    "name": "Locust Pose",
+    "sanskrit": "Salabhasana",
+    "level": "Beginner",
+    "hold": "20-30 sec",
+    "targets": [
+      "erector_spinae",
+      "gluteus_maximus",
+      "biceps_femoris"
+    ],
+    "how": "Lie face down, arms by sides. Lift chest, arms and legs a little at once, squeezing glutes, gaze down, breathing normally. Tip: Small lift, big squeeze. Skip if it pinches your back.",
+    "tip": "Small lift, big squeeze. The whole back side of you switches on.",
+    "src": "NHS"
+  },
+  {
+    "name": "Bow Pose",
+    "sanskrit": "Dhanurasana",
+    "level": "Intermediate",
+    "hold": "20-30 sec",
+    "targets": [
+      "erector_spinae",
+      "rectus_femoris",
+      "pectoralis_major"
+    ],
+    "how": "Lie face down, bend knees, grab ankles or use a strap. Kick feet into hands to lift chest and thighs a little, breathing normally. Tip: Skip with lower-back, neck, or shoulder problems, or pregnancy. Small lift is plenty.",
+    "tip": "Front body opens, back body works. Skip it if your lower back is cranky.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Camel Pose",
+    "sanskrit": "Ustrasana",
+    "level": "Intermediate",
+    "hold": "20-30 sec",
+    "targets": [
+      "rectus_femoris",
+      "pectoralis_major",
+      "rectus_abdominis"
+    ],
+    "how": "Kneel tall, hands on lower back, lift chest and lean back only as far as comfortable — hands to heels only if easy. Hips over knees, head back only if neck is happy. Tip: Big backbend; skip with back/neck problems, dizziness, or pregnancy. Come out slowly, sit a second after.",
+    "tip": "Biggest front-body opener on the list. Come out slowly, sit a second after.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Thread the Needle",
+    "sanskrit": "Parsva Balasana",
+    "level": "Beginner",
+    "hold": "45-60 sec/side",
+    "targets": [
+      "trapezius",
+      "deltoid",
+      "latissimus_dorsi"
+    ],
+    "how": "On hands and knees, slide one arm under your chest, palm up, shoulder and ear resting down. Other hand presses the floor or reaches overhead.",
+    "tip": "Upper-back and shoulder tension melts here. A favorite for desk necks.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Puppy Pose",
+    "sanskrit": "Uttana Shishosana",
+    "level": "Beginner",
+    "hold": "45-60 sec",
+    "targets": [
+      "latissimus_dorsi",
+      "pectoralis_major",
+      "deltoid"
+    ],
+    "how": "From hands and knees, walk hands forward and melt your chest toward the floor, hips staying over knees, forehead down.",
+    "tip": "Downward Dog's lazy sibling — all the shoulder opening, none of the leg work.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Happy Baby",
+    "sanskrit": "Ananda Balasana",
+    "level": "Beginner",
+    "hold": "1-2 min",
+    "targets": [
+      "adductor_longus",
+      "gluteus_maximus",
+      "biceps_femoris"
+    ],
+    "how": "Lie on your back, grab the outsides of your feet, knees bent toward armpits, shins vertical. Rock gently side to side, lower back heavy on the floor.",
+    "tip": "Looks goofy, feels amazing on hips and lower back.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Legs Up the Wall",
+    "sanskrit": "Viparita Karani",
+    "level": "Beginner",
+    "hold": "3-5 min",
+    "targets": [
+      "biceps_femoris",
+      "gastrocnemius"
+    ],
+    "how": "Sit sideways against a wall, swing legs up and lie back, arms relaxed, hips as close as comfortable. Breathe normally. Tip: Skip or modify in pregnancy (long flat-on-back), glaucoma, or if dizzy; roll to your side to get up.",
+    "tip": "The laziest pose with the biggest payoff — tired legs and racing mind both settle.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Corpse Pose",
+    "sanskrit": "Savasana",
+    "level": "Beginner",
+    "hold": "3-5 min",
+    "targets": [
+      "rectus_abdominis",
+      "trapezius"
+    ],
+    "how": "Lie on your back, legs apart, arms by sides palms up, eyes closed, breathe naturally and let muscles go heavy. Tip: In pregnancy, prop up or lie on your side instead of flat for long periods.",
+    "tip": "Every practice ends here. The stillness is where it all sinks in.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Dolphin Pose",
+    "sanskrit": "Ardha Pincha Mayurasana",
+    "level": "Intermediate",
+    "hold": "30-45 sec",
+    "targets": [
+      "deltoid",
+      "trapezius",
+      "biceps_femoris",
+      "gastrocnemius"
+    ],
+    "how": "Forearms on floor, elbows under shoulders, hips lifted like Downward Dog on forearms. Walk feet in only as far as comfortable, head off floor, breathe normally. Tip: Head-down pose — glaucoma/BP/dizziness cautions apply; stop for shoulder or neck pain.",
+    "tip": "The gateway to forearm stand. Shoulders will shake — that's them getting strong.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Side Plank",
+    "sanskrit": "Vasisthasana",
+    "level": "Intermediate",
+    "hold": "20-30 sec/side",
+    "targets": [
+      "external_oblique",
+      "deltoid",
+      "gluteus_medius"
+    ],
+    "how": "From plank, roll onto one hand and the outer edge of that foot, stacking feet or staggering them. Top arm reaches up, hips lifted, body one long line.",
+    "tip": "Drop the bottom knee for the starter version. Hips sagging = set over.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Revolved Triangle",
+    "sanskrit": "Parivrtta Trikonasana",
+    "level": "Intermediate",
+    "hold": "20-30 sec/side",
+    "targets": [
+      "biceps_femoris",
+      "external_oblique",
+      "gluteus_maximus"
+    ],
+    "how": "Short stance, hips squared. Hinge over front leg with a long back, hand on a block/shin (not forced to floor), other arm up, twist gently from the ribs. Tip: Balance+twist+hamstring — bend front knee or skip with back problems; never crank the twist.",
+    "tip": "Balance + twist + hamstring all at once. A block under the bottom hand saves it.",
+    "src": "NIH/NCCIH"
+  },
+  {
+    "name": "Wild Thing",
+    "sanskrit": "Camatkarasana",
+    "level": "Intermediate",
+    "hold": "20-30 sec/side",
+    "targets": [
+      "pectoralis_major",
+      "deltoid",
+      "gluteus_maximus",
+      "rectus_femoris"
+    ],
+    "how": "From Side Plank, step the top foot behind you, lift hips high and flip your chest open to the ceiling, top arm reaching back overhead.",
+    "tip": "A backbend that feels like showing off. Warm up shoulders and hips first.",
+    "src": "",
+    "flag": true
+  },
+  {
+    "name": "Crow Pose",
+    "sanskrit": "Bakasana",
+    "level": "Advanced",
+    "hold": "10-30 sec",
+    "targets": [
+      "deltoid",
+      "triceps_brachii",
+      "rectus_abdominis",
+      "serratus_anterior"
+    ],
+    "how": "Squat down, hands flat shoulder-width, elbows bent like a shelf. Knees nestle high on your upper arms, lean forward slowly until feet float off the floor, gaze ahead not down.",
+    "tip": "Put a pillow in front of your face the first week. Everyone faceplants learning crow.",
+    "src": "",
+    "flag": true
+  },
+  {
+    "name": "Wheel Pose",
+    "sanskrit": "Urdhva Dhanurasana",
+    "level": "Advanced",
+    "hold": "15-30 sec",
+    "targets": [
+      "erector_spinae",
+      "deltoid",
+      "gluteus_maximus",
+      "rectus_femoris"
+    ],
+    "how": "Lie on your back, hands by your ears fingers pointing to shoulders, feet flat. Press through hands and feet to lift into a full backbend, arms and legs straightening, chest pushing through.",
+    "tip": "Bridge and Camel first for a few weeks. Wrists and shoulders need the prep.",
+    "src": "NIH/NCCIH",
+    "flag": true
+  },
+  {
+    "name": "King Pigeon Pose",
+    "sanskrit": "Eka Pada Rajakapotasana II",
+    "level": "Advanced",
+    "hold": "30 sec/side",
+    "targets": [
+      "rectus_femoris",
+      "gluteus_maximus",
+      "pectoralis_major",
+      "erector_spinae"
+    ],
+    "how": "From Pigeon, bend the back knee and reach back with both hands to catch the foot, lifting chest into a backbend, foot drawing toward your head.",
+    "tip": "Hip flexor + quad + chest all maxed. A strap around the foot bridges the gap.",
+    "src": "",
+    "flag": true
+  },
+  {
+    "name": "Compass Pose",
+    "sanskrit": "Parivrtta Surya Yantrasana",
+    "level": "Advanced",
+    "hold": "20-30 sec/side",
+    "targets": [
+      "biceps_femoris",
+      "adductor_longus",
+      "external_oblique",
+      "deltoid"
+    ],
+    "how": "Seated, one leg bent with foot flat, other leg lifted. Duck your shoulder under the lifted leg, grab the foot with the opposite hand and straighten the leg up beside your head.",
+    "tip": "Hamstring flexibility is the whole game here. Bend the top knee until it isn't.",
+    "src": "",
+    "flag": true
+  },
+  {
+    "name": "Firefly Pose",
+    "sanskrit": "Tittibhasana",
+    "level": "Advanced",
+    "hold": "10-20 sec",
+    "targets": [
+      "triceps_brachii",
+      "rectus_abdominis",
+      "adductor_longus",
+      "biceps_femoris"
+    ],
+    "how": "Squat with feet wide, hands planted behind your heels. Sit back onto your upper arms, then straighten both legs out in front of you, feet flexed, balancing on hands.",
+    "tip": "Crow's harder cousin. Blocks under your hands buy you clearance.",
+    "src": "",
+    "flag": true
+  },
+  {
+    "name": "Eight-Angle Pose",
+    "sanskrit": "Astavakrasana",
+    "level": "Advanced",
+    "hold": "10-20 sec/side",
+    "targets": [
+      "triceps_brachii",
+      "rectus_abdominis",
+      "adductor_longus",
+      "deltoid"
+    ],
+    "how": "Hook one leg high over your shoulder, hands planted, lift your seat, cross ankles. Bend elbows like chaturanga and extend both legs out to the side.",
+    "tip": "Looks impossible, mostly leverage. If you can crow, you can learn this.",
+    "src": "",
+    "flag": true
+  },
+  {
+    "name": "Standing Split",
+    "sanskrit": "Urdhva Prasarita Eka Padasana",
+    "level": "Advanced",
+    "hold": "20-30 sec/side",
+    "targets": [
+      "biceps_femoris",
+      "gluteus_maximus",
+      "gastrocnemius"
+    ],
+    "how": "From a forward fold, shift weight into one leg and lift the other straight up behind you, hands on floor or holding the standing ankle, hips squared down.",
+    "tip": "Wall behind you for balance. The standing leg hamstring does the real work.",
+    "src": "",
+    "flag": true
+  },
+  {
+    "name": "Supported Headstand",
+    "sanskrit": "Salamba Sirsasana",
+    "level": "Advanced",
+    "hold": "30-60 sec",
+    "targets": [
+      "deltoid",
+      "trapezius",
+      "rectus_abdominis",
+      "gluteus_maximus"
+    ],
+    "how": "Interlace fingers, forearms down, crown of head in the basket of your hands. Walk feet in, lift hips, then float legs up one at a time against a wall. Most weight stays in forearms, not neck.",
+    "tip": "Wall first, always. Any neck pain = come down immediately, no exceptions.",
+    "src": "NIH/NCCIH",
+    "flag": true
+  },
+  {
+    "name": "Forearm Stand",
+    "sanskrit": "Pincha Mayurasana",
+    "level": "Advanced",
+    "hold": "15-30 sec",
+    "targets": [
+      "deltoid",
+      "trapezius",
+      "rectus_abdominis",
+      "gluteus_maximus"
+    ],
+    "how": "From Dolphin against a wall, walk feet in and kick one leg up to the wall, then the other. Press forearms down hard, ribs in, glutes squeezed, find the balance point.",
+    "tip": "Dolphin holds for a month first. Shoulder strength is the entry ticket.",
+    "src": "NIH/NCCIH",
+    "flag": true
+  },
+  {
+    "name": "Handstand Prep",
+    "sanskrit": "Adho Mukha Vrksasana",
+    "level": "Advanced",
+    "hold": "20-40 sec",
+    "targets": [
+      "deltoid",
+      "triceps_brachii",
+      "serratus_anterior",
+      "rectus_abdominis"
+    ],
+    "how": "Hands on floor near a wall, walk feet up the wall into an L shape, hips over shoulders. Practice shifting weight and lifting one foot off the wall at a time.",
+    "tip": "Wall L-holds build the strength safely. Kick-ups come later — wrists warm up first.",
+    "src": "NIH/NCCIH",
+    "flag": true
+  },
+  {
+    "name": "Lotus Pose",
+    "sanskrit": "Padmasana",
+    "level": "Advanced",
+    "hold": "1-3 min",
+    "targets": [
+      "adductor_longus",
+      "gluteus_medius",
+      "gluteus_maximus"
+    ],
+    "how": "Seated, place each foot on the opposite thigh, soles up, knees dropping toward the floor. Spine tall, hands resting on knees. Only go here if hips rotate freely.",
+    "tip": "Never force lotus — knees pay for tight hips. Half lotus or cross-legged is fine forever.",
+    "src": "NIH/NCCIH",
+    "flag": true
+  }
 ];
