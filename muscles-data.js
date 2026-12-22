@@ -192,8 +192,7 @@ const MUSCLE_DATA = {
       {
         "name": "Chest fly",
         "how": "Lying on a bench with a slight elbow bend, open your arms wide only until you feel a gentle chest stretch — don't let elbows drop below bench level — then bring weights back together over your chest. 3 sets of 10-12.",
-        "src": "CDC/HHS",
-        "img": "exercises/skelly-chest-fly.png"
+        "src": "CDC/HHS"
       }
     ]
   },
@@ -684,14 +683,12 @@ const MUSCLE_DATA = {
         "name": "Hip thrusts",
         "how": "With your upper back on a bench and a barbell over your hips, thrust your hips up and squeeze your glutes hard at the top. 3 sets of 10-12.",
         "src": "",
-        "flag": true,
-        "img": "exercises/skelly-hip-thrust.png"
+        "flag": true
       },
       {
         "name": "Glute bridges",
         "how": "Lie on your back, feet flat, and lift your hips until your body forms a straight line from shoulders to knees. 3 sets of 15.",
-        "src": "NHS",
-        "img": "exercises/skelly-glute-bridge.png"
+        "src": "NHS"
       },
       {
         "name": "Single-leg glute bridge",
