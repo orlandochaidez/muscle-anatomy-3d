@@ -146,20 +146,21 @@
 
 
   /* ---------- muscle list overlay ---------- */
-  #list-overlay, #yoga-overlay, #poses-overlay, #sources-overlay {
+  #list-overlay, #yoga-overlay, #poses-overlay, #taichi-overlay, #sources-overlay {
     position: fixed; inset: 0; z-index: 40;
     background: rgba(5,8,11,0.92); backdrop-filter: blur(8px);
     display: flex; flex-direction: column;
     opacity: 0; pointer-events: none; transition: opacity 0.25s;
     padding-top: max(12px, env(safe-area-inset-top));
   }
-  #list-overlay.open, #yoga-overlay.open, #poses-overlay.open, #sources-overlay.open { opacity: 1; pointer-events: auto; }
+  #list-overlay.open, #yoga-overlay.open, #poses-overlay.open, #taichi-overlay.open, #sources-overlay.open { opacity: 1; pointer-events: auto; }
   .move-src { font-size: 11px; color: #7d8a97; margin-top: 4px; }
   .move-img { width: 100%; max-width: 340px; display: block; margin: 8px auto; border-radius: 14px; }
   #sources-items { overflow-y: auto; padding: 6px 20px 40px; color: #dbe4ec; font-size: 15px; line-height: 1.55; }
   #sources-items h3 { color: #fff; margin: 22px 0 6px; font-size: 17px; }
   #sources-items p { margin: 6px 0; }
   #sources-items .fine { font-size: 12.5px; color: #93a3b2; }
+  #sources-items a { color: #ffb3a8; text-decoration: underline; }
   .list-head { padding: 8px 18px 12px; display: flex; align-items: center; gap: 10px; }
   #search, #yoga-search, #poses-search {
     flex: 1; padding: 12px 16px; border-radius: 12px; font-size: 16px;
@@ -167,7 +168,7 @@
     outline: none;
   }
   #search:focus, #yoga-search:focus, #poses-search:focus { border-color: #ff6b5e; }
-  #list-items, #yoga-items, #poses-items { overflow-y: auto; padding: 0 12px 24px; -webkit-overflow-scrolling: touch; }
+  #list-items, #yoga-items, #poses-items, #taichi-items { overflow-y: auto; padding: 0 12px 24px; -webkit-overflow-scrolling: touch; }
   .list-item {
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 12px; border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -181,7 +182,7 @@
     font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
     color: #8b95a1; padding: 16px 12px 4px;
   }
-  #yoga-count, #poses-count {
+  #yoga-count, #poses-count, #taichi-count {
     font-size: 13px; color: #8b95a1; padding: 0 18px 10px;
   }
   .yoga-move { padding: 2px 12px 0; }
@@ -209,7 +210,7 @@
     color: #e8edf2; font-size: 12.5px; font-weight: 700;
   }
   .pose-chip:active { transform: scale(0.95); background: #ff6b5e; color: #141a21; }
-  #poses-filters { display: flex; gap: 8px; padding: 2px 18px 12px; flex-wrap: wrap; }
+  #poses-filters, #taichi-filters { display: flex; gap: 8px; padding: 2px 18px 12px; flex-wrap: wrap; }
   .pose-filter {
     padding: 8px 15px; border-radius: 999px; cursor: pointer;
     background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18);
@@ -393,6 +394,7 @@
         <button class="menuitem" id="btn-build"><span class="mi">&#128170;</span>Build Mode</button>
         <button class="menuitem" id="btn-yoga"><span class="mi">&#128582;</span>All Stretches</button>
         <button class="menuitem" id="btn-poses"><span class="mi">&#129496;</span>Yoga Poses</button>
+        <button class="menuitem" id="btn-taichi"><span class="mi">&#9775;&#65038;</span>Tai Chi</button>
         <button class="menuitem" id="btn-sources"><span class="mi">&#128218;</span>Sources &amp; Safety</button>
         <button class="menuitem" id="btn-list"><span class="mi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>Search Muscles</button>
       </div>
@@ -480,24 +482,41 @@
   <div id="poses-items"></div>
 </div>
 
+<div id="taichi-overlay">
+  <div class="list-head">
+    <input id="taichi-search" type="search" placeholder="Search tai chi moves..." autocomplete="off">
+    <button class="iconbtn" id="btn-taichi-close">&#10005;</button>
+  </div>
+  <div id="taichi-count"></div>
+  <div id="taichi-filters">
+    <button class="pose-filter active" data-level="All">All</button>
+    <button class="pose-filter" data-level="Beginner">&#128994; Beginner</button>
+    <button class="pose-filter" data-level="Intermediate">&#128993; Intermediate</button>
+    <button class="pose-filter" data-level="Advanced">&#128308; Advanced</button>
+  </div>
+  <div id="taichi-items"></div>
+</div>
+
 <div id="sources-overlay">
   <div class="list-head">
     <div style="flex:1;font-weight:800;font-size:18px;color:#fff;padding-left:4px">&#128218; Sources &amp; Safety</div>
     <button class="iconbtn" id="btn-sources-close">&#10005;</button>
   </div>
   <div id="sources-items">
-    <p>Every stretch, workout, and yoga pose in this app was checked against public guidance from the <b>NHS</b> and <b>U.S. federal health agencies</b> (NIH, CDC, HHS). Items show their source underneath. Steps are written in our own plain words.</p>
+    <p>Every stretch, workout, yoga pose, and tai chi move in this app was checked against public guidance from the <b>NHS</b> and <b>U.S. federal health agencies</b> (NIH, CDC, HHS). Items show their source underneath. Steps are written in our own plain words.</p>
     <h3>The ground rules (CDC / HHS / NIH)</h3>
     <p>&bull; Muscle-strengthening activity on <b>2 or more days a week</b>, working all major muscle groups. One set of <b>8&ndash;12 reps</b> works; 2&ndash;3 sets works better. Rest the same muscles a day between sessions.</p>
     <p>&bull; Warm up first. Stretch warm muscles, hold <b>10&ndash;30 seconds</b>, gentle pull &mdash; never pain, never bouncing.</p>
     <p>&bull; Breathe normally. Don't lock your joints. Stop if you feel sharp pain, dizziness, or chest pain.</p>
     <h3>Credits</h3>
     <p>Contains information from NHS England, licensed under the current version of the Open Government Licence.</p>
-    <p>Exercise guidance also informed by the National Institute on Aging (NIH) Go4Life program, the National Center for Complementary and Integrative Health (NIH) yoga safety pages, CDC Physical Activity Basics, and the HHS Physical Activity Guidelines for Americans. U.S. federal works are not subject to copyright; acknowledgment given as courtesy. No agency endorses this app.</p>
+    <p>Exercise guidance also informed by the National Institute on Aging (NIH) Go4Life program, the National Center for Complementary and Integrative Health (NIH) yoga and tai chi safety pages, CDC Physical Activity Basics, and the HHS Physical Activity Guidelines for Americans. U.S. federal works are not subject to copyright; acknowledgment given as courtesy. No agency endorses this app.</p>
     <p>3D anatomy: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D &copy; Database Center for Life Science.</p>
     <h3>Honest fine print</h3>
     <p class="fine">This app is for general education, not medical advice. It doesn't diagnose or treat anything. If you're pregnant, recovering from injury or surgery, or have a heart, joint, back, neck, blood-pressure, or eye condition, talk to your doctor or physical therapist before starting &mdash; especially inversions and advanced poses. A few advanced gym lifts and yoga poses here aren't covered by NHS/U.S. gov guidance; they're marked with &#9888;&#65038; and need proper coaching and progression.</p>
     <p class="fine">Content audited December 2026 against the sources above.</p>
+    <h3>Privacy</h3>
+    <p>This app collects no data and works fully offline. Read the <a href="https://odcpartners.com/apps/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
   </div>
 </div>
 
@@ -507,6 +526,7 @@
 
 <script src="muscles-data.js?v=4"></script>
 <script src="yoga-poses.js?v=3"></script>
+<script src="tai-chi.js?v=1"></script>
 <script type="importmap">
 {
   "imports": {
@@ -1030,6 +1050,73 @@ for (const btn of document.querySelectorAll('#poses-filters .pose-filter')) {
     }
     buildPoses(posesSearch.value);
     posesItems.scrollTop = 0;
+  });
+}
+
+// ---- tai chi moves ----
+const taichiOverlay = document.getElementById('taichi-overlay');
+const taichiItems = document.getElementById('taichi-items');
+const taichiSearch = document.getElementById('taichi-search');
+let taichiLevel = 'All';
+function buildTaichi(filter = '') {
+  const q = filter.trim().toLowerCase();
+  taichiItems.innerHTML = '';
+  let shown = 0;
+  for (const p of TAI_CHI) {
+    if (taichiLevel !== 'All' && p.level !== taichiLevel) continue;
+    const muscleNames = p.targets.map(k => (MUSCLE_DATA[k] || {}).name || k);
+    if (q && !(p.name.toLowerCase().includes(q) || p.pinyin.toLowerCase().includes(q) ||
+        p.how.toLowerCase().includes(q) || muscleNames.join(' ').toLowerCase().includes(q))) continue;
+    const card = document.createElement('div');
+    card.className = 'pose-card';
+    card.innerHTML = `<div class="pose-head"><span class="pose-name">${p.name}</span><span class="pose-sanskrit">${p.pinyin}</span></div>
+      <div class="pose-badges"><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${p.level}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
+      <div class="pose-how">${p.how}</div>
+      <div class="pose-tip"><b>Tip:</b> ${p.tip}</div>` +
+      (p.src ? `<div class="move-src">Checked vs ${p.src} guidance</div>`
+             : `<div class="move-src">&#9888;&#65038; Advanced &mdash; not covered by NHS/U.S. gov guidance</div>`);
+    const chips = document.createElement('div');
+    chips.className = 'pose-chips';
+    p.targets.forEach((key, i) => {
+      const chip = document.createElement('button');
+      chip.className = 'pose-chip';
+      chip.textContent = muscleNames[i];
+      chip.addEventListener('click', () => {
+        taichiOverlay.classList.remove('open');
+        const d = MUSCLE_DATA[key];
+        const wantDeep = d && d.layer === 'deep';
+        if ((currentLayer === 'deep') !== !!wantDeep) setLayer(wantDeep ? 'deep' : 'surface');
+        const mesh = muscleMeshes.find(m => m.userData.key === key);
+        if (mesh) select(mesh, true, true);
+      });
+      chips.appendChild(chip);
+    });
+    card.appendChild(chips);
+    taichiItems.appendChild(card);
+    shown++;
+  }
+  document.getElementById('taichi-count').textContent = q
+    ? `${shown} move${shown === 1 ? '' : 's'} match "${filter.trim()}"`
+    : taichiLevel === 'All'
+      ? `${TAI_CHI.length} moves · slow flow, breathe easy · tap a muscle chip to see it on the body`
+      : `${shown} ${taichiLevel.toLowerCase()} moves · tap a muscle chip to see it on the body`;
+  if (!taichiItems.children.length) {
+    taichiItems.innerHTML = '<div style="padding:24px;color:#8b95a1;text-align:center">No tai chi moves match your search.</div>';
+  }
+}
+document.getElementById('btn-taichi').addEventListener('click', () => {
+  taichiOverlay.classList.add('open'); taichiSearch.value = ''; buildTaichi();
+});
+document.getElementById('btn-taichi-close').addEventListener('click', () => taichiOverlay.classList.remove('open'));
+taichiSearch.addEventListener('input', () => buildTaichi(taichiSearch.value));
+for (const btn of document.querySelectorAll('#taichi-filters .pose-filter')) {
+  btn.addEventListener('click', () => {
+    taichiLevel = btn.dataset.level;
+    for (const b of document.querySelectorAll('#taichi-filters .pose-filter')) {
+      b.classList.toggle('active', b === btn);
+    }
+    buildTaichi(taichiSearch.value);
+    taichiItems.scrollTop = 0;
   });
 }
 yogaSearch.addEventListener('input', () => buildYoga(yogaSearch.value));
