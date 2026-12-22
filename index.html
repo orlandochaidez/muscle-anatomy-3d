@@ -526,7 +526,7 @@
 
 <script src="muscles-data.js?v=4"></script>
 <script src="yoga-poses.js?v=3"></script>
-<script src="tai-chi.js?v=1"></script>
+<script src="tai-chi.js?v=2"></script>
 <script type="importmap">
 {
   "imports": {
@@ -1070,7 +1070,7 @@ function buildTaichi(filter = '') {
     const card = document.createElement('div');
     card.className = 'pose-card';
     card.innerHTML = `<div class="pose-head"><span class="pose-name">${p.name}</span><span class="pose-sanskrit">${p.pinyin}</span></div>
-      <div class="pose-badges"><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${p.level}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
+      <div class="pose-badges"><span class="pose-badge">&#9775;&#65038; Yang 24 &middot; ${p.seq === 'warm-up' ? 'Warm-up' : '#' + p.seq}</span><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${p.level}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
       <div class="pose-how">${p.how}</div>
       <div class="pose-tip"><b>Tip:</b> ${p.tip}</div>` +
       (p.src ? `<div class="move-src">Checked vs ${p.src} guidance</div>`
@@ -1098,7 +1098,7 @@ function buildTaichi(filter = '') {
   document.getElementById('taichi-count').textContent = q
     ? `${shown} move${shown === 1 ? '' : 's'} match "${filter.trim()}"`
     : taichiLevel === 'All'
-      ? `${TAI_CHI.length} moves · slow flow, breathe easy · tap a muscle chip to see it on the body`
+      ? `Yang 24 form in order · ${TAI_CHI.length} cards · follow top to bottom for the full routine`
       : `${shown} ${taichiLevel.toLowerCase()} moves · tap a muscle chip to see it on the body`;
   if (!taichiItems.children.length) {
     taichiItems.innerHTML = '<div style="padding:24px;color:#8b95a1;text-align:center">No tai chi moves match your search.</div>';
