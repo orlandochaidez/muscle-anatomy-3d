@@ -74,6 +74,12 @@ const MUSCLE_DATA = {
     ],
     "workouts": [
       {
+        "name": "Farmer's carries",
+        "how": "Dumbbells at your sides, walk tall 30-60 seconds with a firm grip, breathing normally. Set them down before grip or posture fails. 2-3 rounds.",
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-farmer-carry.png"
+      },
+      {
         "name": "Overhead press",
         "how": "Press dumbbells from shoulder height overhead until arms are nearly straight — don't lock elbows — then lower with control. Breathe out as you press. 3 sets of 8-12.",
         "src": "NIH/NIA",
@@ -139,7 +145,8 @@ const MUSCLE_DATA = {
       {
         "name": "Lateral raises",
         "how": "With light dumbbells at your sides, raise your arms out to shoulder height with a slight elbow bend, then lower slowly. 3 sets of 12-15.",
-        "src": "NHS"
+        "src": "NHS",
+        "img": "exercises/skelly-lateral-raise.png"
       },
       {
         "name": "Front raises",
@@ -185,7 +192,8 @@ const MUSCLE_DATA = {
       {
         "name": "Chest fly",
         "how": "Lying on a bench with a slight elbow bend, open your arms wide only until you feel a gentle chest stretch — don't let elbows drop below bench level — then bring weights back together over your chest. 3 sets of 10-12.",
-        "src": "CDC/HHS"
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-chest-fly.png"
       }
     ]
   },
@@ -510,6 +518,12 @@ const MUSCLE_DATA = {
     ],
     "workouts": [
       {
+        "name": "Triceps pushdowns",
+        "how": "Cable pushdowns with a full lockout squeeze at the bottom. 3 sets of 12-15.",
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-pushdown.png"
+      },
+      {
         "name": "Overhead press",
         "how": "Press dumbbells from shoulder height overhead until arms are nearly straight — don't lock elbows — then lower with control. Breathe out as you press. 3 sets of 8-12.",
         "src": "NIH/NIA",
@@ -670,12 +684,14 @@ const MUSCLE_DATA = {
         "name": "Hip thrusts",
         "how": "With your upper back on a bench and a barbell over your hips, thrust your hips up and squeeze your glutes hard at the top. 3 sets of 10-12.",
         "src": "",
-        "flag": true
+        "flag": true,
+        "img": "exercises/skelly-hip-thrust.png"
       },
       {
         "name": "Glute bridges",
         "how": "Lie on your back, feet flat, and lift your hips until your body forms a straight line from shoulders to knees. 3 sets of 15.",
-        "src": "NHS"
+        "src": "NHS",
+        "img": "exercises/skelly-glute-bridge.png"
       },
       {
         "name": "Single-leg glute bridge",
@@ -728,6 +744,13 @@ const MUSCLE_DATA = {
     ],
     "workouts": [
       {
+        "name": "Goblet squats",
+        "how": "With the bar on your upper back, sit your hips back and down until thighs are parallel, then drive up through your heels. 3-4 sets of 6-10.",
+        "src": "",
+        "flag": true,
+        "img": "exercises/skelly-goblet-squat.png"
+      },
+      {
         "name": "Squats",
         "how": "Feet shoulder-width, knees tracking over toes, sit back and down keeping chest up, drive through your whole foot to stand. 3 sets of 10-15.",
         "src": "NHS",
@@ -764,6 +787,13 @@ const MUSCLE_DATA = {
       }
     ],
     "workouts": [
+      {
+        "name": "Goblet squats",
+        "how": "With the bar on your upper back, sit your hips back and down until thighs are parallel, then drive up through your heels. 3-4 sets of 6-10.",
+        "src": "",
+        "flag": true,
+        "img": "exercises/skelly-goblet-squat.png"
+      },
       {
         "name": "Squats",
         "how": "Feet shoulder-width, knees tracking over toes, sit back and down keeping chest up, drive through your whole foot to stand. 3 sets of 10-15.",
@@ -995,7 +1025,8 @@ const MUSCLE_DATA = {
       {
         "name": "Standing calf raises",
         "how": "Hold a chair or counter for balance, rise up onto your toes, pause 1-2 seconds, lower slowly to flat (below step level only if comfortable). 2-3 sets of 8-12.",
-        "src": "NIH/NIA"
+        "src": "NIH/NIA",
+        "img": "exercises/skelly-calf-raise.png"
       },
       {
         "name": "Jump rope",
@@ -1030,7 +1061,8 @@ const MUSCLE_DATA = {
       {
         "name": "Bent-knee standing calf raises",
         "how": "Do standing calf raises with a soft knee bend to shift the work to the soleus. 3 sets of 15.",
-        "src": "CDC/HHS"
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-calf-raise.png"
       }
     ]
   },
@@ -1351,7 +1383,8 @@ const MUSCLE_DATA = {
       {
         "name": "Single-arm farmer's carry",
         "how": "Dumbbell in one hand, walk tall with perfect posture, breathing normally. Choose a weight you can control the whole way and set down before form breaks. 2-3 sets of 30-40 steps per side.",
-        "src": "CDC/HHS"
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-farmer-carry.png"
       },
       {
         "name": "Windmill (light)",
@@ -2262,7 +2295,8 @@ const MUSCLE_DATA = {
       {
         "name": "Farmer's carries",
         "how": "Dumbbells at your sides, walk tall 30-60 seconds with a firm grip, breathing normally. Set them down before grip or posture fails. 2-3 rounds.",
-        "src": "CDC/HHS"
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-farmer-carry.png"
       },
       {
         "name": "Dead hangs",
@@ -2844,7 +2878,8 @@ const MUSCLE_DATA = {
       {
         "name": "Triceps pushdowns",
         "how": "Cable pushdowns with a full lockout squeeze at the bottom. 3 sets of 12-15.",
-        "src": "CDC/HHS"
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-pushdown.png"
       },
       {
         "name": "Diamond push-ups",
@@ -2904,7 +2939,8 @@ const MUSCLE_DATA = {
       {
         "name": "Heavy farmer's carries",
         "how": "Dumbbells at your sides, walk tall 30-60 seconds, breathing normally, and set them down before grip or posture fails. Build weight gradually. 2-3 rounds.",
-        "src": "CDC/HHS"
+        "src": "CDC/HHS",
+        "img": "exercises/skelly-farmer-carry.png"
       },
       {
         "name": "Wrist curls",
