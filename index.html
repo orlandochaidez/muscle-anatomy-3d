@@ -13,7 +13,18 @@
     color: #e8edf2;
     overscroll-behavior: none;
   }
-  #scene-container { position: fixed; inset: 0; touch-action: none; }
+  #scene-container { position: fixed; inset: 0; touch-action: none; z-index: 1; }
+  /* ---------- night mode: clean deep space ---------- */
+  #stars { position: fixed; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.8s ease; pointer-events: none; overflow: hidden; }
+  body.night { background: radial-gradient(ellipse at 50% 35%, #16263f 0%, #0a1424 55%, #04070f 100%); }
+  body.night #stars { opacity: 1; }
+  .star { position: absolute; border-radius: 50%; background: #fff; animation: twinkle var(--tw, 3s) ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+  body.night #topbar h1 { color: #eaf2fb; text-shadow: 0 1px 10px rgba(120,180,255,0.45); }
+  body.night #credit { color: rgba(220,235,250,0.55); }
+  body.night #loader { background: #070d18; }
+  body.night .iconbtn, body.night #layerseg, body.night .pillbtn { background: rgba(16,26,42,0.72); border-color: rgba(160,200,255,0.22); }
+  #btn-lang { font-size: 13px; font-weight: 800; letter-spacing: 0.5px; }
   canvas { display: block; }
 
   /* ---------- top bar ---------- */
@@ -383,11 +394,14 @@
 </head>
 <body>
 
+<div id="stars"></div>
 <div id="scene-container"></div>
 
 <div id="topbar">
   <h1>MUSCLE<span>ANATOMY</span> 3D</h1>
   <div class="topbtns">
+    <button class="iconbtn" id="btn-lang" title="Español / English">ES</button>
+    <button class="iconbtn" id="btn-night" title="Night mode">&#127769;</button>
     <div id="menu-wrap">
       <button class="iconbtn" id="btn-menu" title="Menu"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
       <div id="menu">
@@ -538,6 +552,7 @@
 <script src="yoga-poses.js?v=6"></script>
 <script src="tai-chi.js?v=2"></script>
 <script src="meaning-index.js?v=4"></script>
+<script src="es-data.js?v=1"></script>
 <script type="importmap">
 {
   "imports": {
@@ -552,6 +567,62 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/DRACOLoader.js';
+
+// ---- language (EN/ES) + night mode ----
+let LANG = localStorage.getItem('muscle-lang') || 'en';
+const ES = (typeof ES_DATA !== 'undefined') ? ES_DATA : { muscles: {}, stretches: {}, workouts: {}, yoga: {}, taichi: {} };
+const UI = {
+  en: { build:'Build Mode', stretches:'All Stretches', yoga:'Yoga Poses', taichi:'Tai Chi', sources:'Sources & Safety', meaning:'Search by Feeling', searchMuscles:'Search Muscles',
+    front:'Front', back:'Back', reset:'Reset', surface:'Surface', deep:'Deep', skeleton:'Skeleton',
+    hint:'Drag to spin \u00a0\u00b7\u00a0 Pinch to zoom \u00a0\u00b7\u00a0 Tap a muscle',
+    overall:'Overall mass', wholeBody:'whole body', tapMuscle:'Tap a muscle', sizeUp:'then size it up', extraSize:'extra size',
+    normal:'Normal', jacked:'Jacked', unit:'Absolute Unit', resetAll:'Reset all',
+    phMuscles:'Search muscles...', phStretches:'Search stretches...', phYoga:'Search yoga poses...', phTaichi:'Search tai chi moves...',
+    phMeaning:'Try: tight hips, bigger arms, calm down...',
+    meaningIntro:'Describe how you feel or what you want \u2014 searches every muscle, stretch, workout, yoga pose and tai chi move by meaning.',
+    loading:'Loading muscles...', deepBadge:'DEEP', tip:'Tip', warmup:'Warm-up',
+    checked:(src)=>`Checked vs ${src} guidance`, advanced:'\u26a0\ufe0f Advanced \u2014 not covered by NHS/U.S. gov guidance',
+    noMuscles:'No muscles match your search.', noStretches:'No stretches match your search.', noPoses:'No poses match your search.', noTaichi:'No tai chi moves match your search.',
+    beginner:'Beginner', intermediate:'Intermediate', advancedL:'Advanced', all:'All',
+    builders:(n)=>`${n} builders:`, tapSize:'Tap any muscle on the body to size it up on its own.',
+    buildHint:'Tap a muscle \u00b7 Drag the sliders \u00b7 Get huge',
+    meaningSearch:'Searching by meaning\u2026', meaningLoad:'Loading the meaning brain (one-time download)\u2026',
+    meaningFail:'Could not load the meaning brain \u2014 check connection and try again.',
+    closest:(q)=>`Closest in meaning to \u201c${q}\u201d`,
+    types:{Muscle:'Muscle',Stretch:'Stretch',Workout:'Workout',Yoga:'Yoga','Tai Chi':'Tai Chi'} },
+  es: { build:'Modo Construir', stretches:'Todos los estiramientos', yoga:'Poses de yoga', taichi:'Tai Chi', sources:'Fuentes y seguridad', meaning:'Buscar por sensaci\u00f3n', searchMuscles:'Buscar m\u00fasculos',
+    front:'Frente', back:'Espalda', reset:'Reiniciar', surface:'Superficie', deep:'Profundo', skeleton:'Esqueleto',
+    hint:'Arrastra para girar \u00a0\u00b7\u00a0 Pellizca para acercar \u00a0\u00b7\u00a0 Toca un m\u00fasculo',
+    overall:'Masa general', wholeBody:'todo el cuerpo', tapMuscle:'Toca un m\u00fasculo', sizeUp:'y hazlo m\u00e1s grande', extraSize:'tama\u00f1o extra',
+    normal:'Normal', jacked:'Mamado', unit:'Unidad Absoluta', resetAll:'Reiniciar todo',
+    phMuscles:'Buscar m\u00fasculos...', phStretches:'Buscar estiramientos...', phYoga:'Buscar poses de yoga...', phTaichi:'Buscar movimientos de tai chi...',
+    phMeaning:'Prueba: cadera tensa, brazos grandes, relajarme...',
+    meaningIntro:'Describe c\u00f3mo te sientes o qu\u00e9 quieres \u2014 busca cada m\u00fasculo, estiramiento, ejercicio, pose de yoga y movimiento de tai chi por significado.',
+    loading:'Cargando m\u00fasculos...', deepBadge:'PROFUNDO', tip:'Consejo', warmup:'Calentamiento',
+    checked:(src)=>`Revisado seg\u00fan gu\u00eda de ${src}`, advanced:'\u26a0\ufe0f Avanzado \u2014 no cubierto por gu\u00edas del NHS/gobierno de EE. UU.',
+    noMuscles:'Ning\u00fan m\u00fasculo coincide con tu b\u00fasqueda.', noStretches:'Ning\u00fan estiramiento coincide con tu b\u00fasqueda.', noPoses:'Ninguna pose coincide con tu b\u00fasqueda.', noTaichi:'Ning\u00fan movimiento coincide con tu b\u00fasqueda.',
+    beginner:'Principiante', intermediate:'Intermedio', advancedL:'Avanzado', all:'Todo',
+    builders:(n)=>`Ejercicios para ${n}:`, tapSize:'Toca cualquier m\u00fasculo del cuerpo para hacerlo m\u00e1s grande.',
+    buildHint:'Toca un m\u00fasculo \u00b7 Mueve los controles \u00b7 Ponte enorme',
+    meaningSearch:'Buscando por significado\u2026', meaningLoad:'Cargando el cerebro de significados (descarga \u00fanica)\u2026',
+    meaningFail:'No se pudo cargar el cerebro de significados \u2014 revisa tu conexi\u00f3n e int\u00e9ntalo de nuevo.',
+    closest:(q)=>`Lo m\u00e1s cercano en significado a \u201c${q}\u201d`,
+    types:{Muscle:'M\u00fasculo',Stretch:'Estiramiento',Workout:'Ejercicio',Yoga:'Yoga','Tai Chi':'Tai Chi'} }
+};
+const T = () => UI[LANG];
+const isES = () => LANG === 'es';
+const mName = (key, d) => isES() && ES.muscles[key] ? ES.muscles[key].name : d.name;
+const mRegion = (key, d) => isES() && ES.muscles[key] ? ES.muscles[key].region : d.region;
+const mFunc = (key, d) => isES() && ES.muscles[key] ? ES.muscles[key].function : d.function;
+const mvName = (e, sec) => isES() && ES[sec][e.name] ? ES[sec][e.name].name : e.name;
+const mvHow = (e, sec) => isES() && ES[sec][e.name] ? ES[sec][e.name].how : e.how;
+const poseName = (p, kind) => isES() && ES[kind][p.name] ? ES[kind][p.name].name : p.name;
+const poseHow = (p, kind) => isES() && ES[kind][p.name] ? ES[kind][p.name].how : p.how;
+const poseTip = (p, kind) => isES() && ES[kind][p.name] ? ES[kind][p.name].tip : p.tip;
+const levelName = (l) => l === 'Beginner' ? T().beginner : l === 'Intermediate' ? T().intermediate : T().advancedL;
+const srcLineHTML = (x) => x.src
+  ? `<div class="move-src">${T().checked(x.src)}</div>`
+  : `<div class="move-src">${T().advanced}</div>`;
 
 const container = document.getElementById('scene-container');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -887,23 +958,20 @@ function accSection(icon, label, count, buildBody, onToggle) {
   return wrap;
 }
 function openSheet(d, key) {
-  document.getElementById('sheet-region').textContent = d.region;
-  document.getElementById('sheet-name').textContent = d.name;
-  document.getElementById('sheet-function').textContent = d.function;
+  document.getElementById('sheet-region').textContent = mRegion(key, d);
+  document.getElementById('sheet-name').textContent = mName(key, d);
+  document.getElementById('sheet-function').textContent = mFunc(key, d);
   const acc = document.getElementById('sheet-acc');
   acc.innerHTML = '';
-  const srcLine = (x) => x.src
-    ? `<div class="move-src">Checked vs ${x.src} guidance</div>`
-    : `<div class="move-src">&#9888;&#65038; Advanced &mdash; not covered by NHS/U.S. gov guidance</div>`;
-  acc.appendChild(accSection('&#128582;', 'Stretches', d.stretches.length, (body) => {
+  acc.appendChild(accSection('&#128582;', isES() ? 'Estiramientos' : 'Stretches', d.stretches.length, (body) => {
     body.innerHTML = d.stretches.map(s =>
-      `<div class="move"><div class="move-name">${s.name}</div><div class="move-how">${s.how}</div>${srcLine(s)}</div>`).join('');
+      `<div class="move"><div class="move-name">${mvName(s,'stretches')}</div><div class="move-how">${mvHow(s,'stretches')}</div>${srcLineHTML(s)}</div>`).join('');
   }));
-  acc.appendChild(accSection('&#127947;&#65038;', 'Workouts', d.workouts.length, (body) => {
+  acc.appendChild(accSection('&#127947;&#65038;', isES() ? 'Ejercicios' : 'Workouts', d.workouts.length, (body) => {
     body.innerHTML = d.workouts.map(w =>
-      `<div class="move"><div class="move-name">${w.name}</div>` +
+      `<div class="move"><div class="move-name">${mvName(w,'workouts')}</div>` +
       (w.img ? `<img class="move-img" src="${w.img}" alt="${w.name} skeleton sketch" loading="lazy">` : '') +
-      `<div class="move-how">${w.how}</div>${srcLine(w)}</div>`).join('');
+      `<div class="move-how">${mvHow(w,'workouts')}</div>${srcLineHTML(w)}</div>`).join('');
   }));
   document.getElementById('sheet-body').scrollTop = 0;
   sheet.classList.add('open');
@@ -919,8 +987,10 @@ function buildList(filter = '') {
   const q = filter.trim().toLowerCase();
   const regions = {};
   for (const [keyName, d] of Object.entries(MUSCLE_DATA)) {
-    if (q && !(d.name.toLowerCase().includes(q) || d.region.toLowerCase().includes(q))) continue;
-    (regions[d.region] = regions[d.region] || []).push([keyName, d]);
+    if (q && !(d.name.toLowerCase().includes(q) || d.region.toLowerCase().includes(q) ||
+        mName(keyName, d).toLowerCase().includes(q) || mRegion(keyName, d).toLowerCase().includes(q))) continue;
+    const rg = mRegion(keyName, d);
+    (regions[rg] = regions[rg] || []).push([keyName, d]);
   }
   listItems.innerHTML = '';
   for (const [region, items] of Object.entries(regions)) {
@@ -930,8 +1000,8 @@ function buildList(filter = '') {
     for (const [keyName, d] of items) {
       const el = document.createElement('div');
       el.className = 'list-item';
-      const badge = d.layer === 'deep' ? '<span class="deepbadge">DEEP</span>' : '';
-      el.innerHTML = `<div><div class="nm">${d.name}${badge}</div><div class="rg">${d.region}</div></div><div class="arrow">&#8250;</div>`;
+      const badge = d.layer === 'deep' ? `<span class="deepbadge">${T().deepBadge}</span>` : '';
+      el.innerHTML = `<div><div class="nm">${mName(keyName, d)}${badge}</div><div class="rg">${mRegion(keyName, d)}</div></div><div class="arrow">&#8250;</div>`;
       el.addEventListener('click', () => {
         overlay.classList.remove('open');
         const wantDeep = d.layer === 'deep';
@@ -943,7 +1013,7 @@ function buildList(filter = '') {
     }
   }
   if (!listItems.children.length) {
-    listItems.innerHTML = '<div style="padding:24px;color:#8b95a1;text-align:center">No muscles match your search.</div>';
+    listItems.innerHTML = `<div style="padding:24px;color:#8b95a1;text-align:center">${T().noMuscles}</div>`;
   }
 }
 document.getElementById('btn-list').addEventListener('click', () => {
@@ -967,12 +1037,13 @@ function buildYoga(filter = '') {
   for (const [keyName, d] of Object.entries(MUSCLE_DATA)) {
     const stretches = d.stretches.filter(s =>
       !q || s.name.toLowerCase().includes(q) || s.how.toLowerCase().includes(q) ||
-      d.name.toLowerCase().includes(q) || d.region.toLowerCase().includes(q));
+      mvName(s,'stretches').toLowerCase().includes(q) || mvHow(s,'stretches').toLowerCase().includes(q) ||
+      d.name.toLowerCase().includes(q) || mName(keyName, d).toLowerCase().includes(q));
     if (!stretches.length) continue;
     const h = document.createElement('div');
     h.className = 'list-item';
-    const badge = d.layer === 'deep' ? '<span class="deepbadge">DEEP</span>' : '';
-    h.innerHTML = `<div><div class="nm">${d.name}${badge}</div><div class="rg">${d.region} &middot; ${stretches.length} stretch${stretches.length > 1 ? 'es' : ''}</div></div><div class="arrow">&#8250;</div>`;
+    const badge = d.layer === 'deep' ? `<span class="deepbadge">${T().deepBadge}</span>` : '';
+    h.innerHTML = `<div><div class="nm">${mName(keyName, d)}${badge}</div><div class="rg">${mRegion(keyName, d)} &middot; ${stretches.length} ${isES() ? 'estiramientos' : 'stretch' + (stretches.length > 1 ? 'es' : '')}</div></div><div class="arrow">&#8250;</div>`;
     h.addEventListener('click', () => {
       yogaOverlay.classList.remove('open');
       const wantDeep = d.layer === 'deep';
@@ -984,18 +1055,16 @@ function buildYoga(filter = '') {
     for (const s of stretches) {
       const el = document.createElement('div');
       el.className = 'move yoga-move';
-      el.innerHTML = `<div class="move-name">${s.name}</div><div class="move-how">${s.how}</div>` +
-        (s.src ? `<div class="move-src">Checked vs ${s.src} guidance</div>`
-               : `<div class="move-src">&#9888;&#65038; Advanced &mdash; not covered by NHS/U.S. gov guidance</div>`);
+      el.innerHTML = `<div class="move-name">${mvName(s,'stretches')}</div><div class="move-how">${mvHow(s,'stretches')}</div>` + srcLineHTML(s);
       yogaItems.appendChild(el);
     }
     shown += stretches.length;
   }
   document.getElementById('yoga-count').textContent = q
-    ? `${shown} stretch${shown === 1 ? '' : 'es'} match "${filter.trim()}"`
-    : `${YOGA_TOTAL} stretches · tap a muscle to see it on the body`;
+    ? (isES() ? `${shown} estiramientos coinciden con "${filter.trim()}"` : `${shown} stretch${shown === 1 ? '' : 'es'} match "${filter.trim()}"`)
+    : (isES() ? `${YOGA_TOTAL} estiramientos · toca un músculo para verlo en el cuerpo` : `${YOGA_TOTAL} stretches · tap a muscle to see it on the body`);
   if (!yogaItems.children.length) {
-    yogaItems.innerHTML = '<div style="padding:24px;color:#8b95a1;text-align:center">No stretches match your search.</div>';
+    yogaItems.innerHTML = `<div style="padding:24px;color:#8b95a1;text-align:center">${T().noStretches}</div>`;
   }
 }
 document.getElementById('btn-yoga').addEventListener('click', () => {
@@ -1014,17 +1083,15 @@ function buildPoses(filter = '') {
   let shown = 0;
   for (const p of YOGA_POSES) {
     if (posesLevel !== 'All' && p.level !== posesLevel) continue;
-    const muscleNames = p.targets.map(k => (MUSCLE_DATA[k] || {}).name || k);
-    if (q && !(p.name.toLowerCase().includes(q) || p.sanskrit.toLowerCase().includes(q) ||
-        p.how.toLowerCase().includes(q) || muscleNames.join(' ').toLowerCase().includes(q))) continue;
+    const muscleNames = p.targets.map(k => MUSCLE_DATA[k] ? mName(k, MUSCLE_DATA[k]) : k);
+    if (q && !(p.name.toLowerCase().includes(q) || poseName(p,'yoga').toLowerCase().includes(q) || p.sanskrit.toLowerCase().includes(q) ||
+        p.how.toLowerCase().includes(q) || poseHow(p,'yoga').toLowerCase().includes(q) || muscleNames.join(' ').toLowerCase().includes(q))) continue;
     const card = document.createElement('div');
     card.className = 'pose-card';
-    card.innerHTML = `<div class="pose-head"><span class="pose-name">${p.name}</span><span class="pose-sanskrit">${p.sanskrit}</span></div>
-      <div class="pose-badges"><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${p.level}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
-      <div class="pose-how">${p.how}</div>
-      <div class="pose-tip"><b>Tip:</b> ${p.tip}</div>` +
-      (p.src ? `<div class="move-src">Checked vs ${p.src} guidance</div>`
-             : `<div class="move-src">&#9888;&#65038; Advanced &mdash; not covered by NHS/U.S. gov guidance</div>`);
+    card.innerHTML = `<div class="pose-head"><span class="pose-name">${poseName(p,'yoga')}</span><span class="pose-sanskrit">${p.sanskrit}</span></div>
+      <div class="pose-badges"><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${levelName(p.level)}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
+      <div class="pose-how">${poseHow(p,'yoga')}</div>
+      <div class="pose-tip"><b>${T().tip}:</b> ${poseTip(p,'yoga')}</div>` + srcLineHTML(p);
     const chips = document.createElement('div');
     chips.className = 'pose-chips';
     p.targets.forEach((key, i) => {
@@ -1046,12 +1113,12 @@ function buildPoses(filter = '') {
     shown++;
   }
   document.getElementById('poses-count').textContent = q
-    ? `${shown} pose${shown === 1 ? '' : 's'} match "${filter.trim()}"`
+    ? (isES() ? `${shown} poses coinciden con "${filter.trim()}"` : `${shown} pose${shown === 1 ? '' : 's'} match "${filter.trim()}"`)
     : posesLevel === 'All'
-      ? `${YOGA_POSES.length} poses · tap a muscle chip to see it on the body`
-      : `${shown} ${posesLevel.toLowerCase()} poses · tap a muscle chip to see it on the body`;
+      ? (isES() ? `${YOGA_POSES.length} poses · toca un músculo para verlo en el cuerpo` : `${YOGA_POSES.length} poses · tap a muscle chip to see it on the body`)
+      : (isES() ? `${shown} poses de nivel ${levelName(posesLevel).toLowerCase()} · toca un músculo para verlo en el cuerpo` : `${shown} ${posesLevel.toLowerCase()} poses · tap a muscle chip to see it on the body`);
   if (!posesItems.children.length) {
-    posesItems.innerHTML = '<div style="padding:24px;color:#8b95a1;text-align:center">No poses match your search.</div>';
+    posesItems.innerHTML = `<div style="padding:24px;color:#8b95a1;text-align:center">${T().noPoses}</div>`;
   }
 }
 document.getElementById('btn-poses').addEventListener('click', () => {
@@ -1081,17 +1148,15 @@ function buildTaichi(filter = '') {
   let shown = 0;
   for (const p of TAI_CHI) {
     if (taichiLevel !== 'All' && p.level !== taichiLevel) continue;
-    const muscleNames = p.targets.map(k => (MUSCLE_DATA[k] || {}).name || k);
-    if (q && !(p.name.toLowerCase().includes(q) || p.pinyin.toLowerCase().includes(q) ||
-        p.how.toLowerCase().includes(q) || muscleNames.join(' ').toLowerCase().includes(q))) continue;
+    const muscleNames = p.targets.map(k => MUSCLE_DATA[k] ? mName(k, MUSCLE_DATA[k]) : k);
+    if (q && !(p.name.toLowerCase().includes(q) || poseName(p,'taichi').toLowerCase().includes(q) || p.pinyin.toLowerCase().includes(q) ||
+        p.how.toLowerCase().includes(q) || poseHow(p,'taichi').toLowerCase().includes(q) || muscleNames.join(' ').toLowerCase().includes(q))) continue;
     const card = document.createElement('div');
     card.className = 'pose-card';
-    card.innerHTML = `<div class="pose-head"><span class="pose-name">${p.name}</span><span class="pose-sanskrit">${p.pinyin}</span></div>
-      <div class="pose-badges"><span class="pose-badge">&#9775;&#65038; Yang 24 &middot; ${p.seq === 'warm-up' ? 'Warm-up' : '#' + p.seq}</span><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${p.level}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
-      <div class="pose-how">${p.how}</div>
-      <div class="pose-tip"><b>Tip:</b> ${p.tip}</div>` +
-      (p.src ? `<div class="move-src">Checked vs ${p.src} guidance</div>`
-             : `<div class="move-src">&#9888;&#65038; Advanced &mdash; not covered by NHS/U.S. gov guidance</div>`);
+    card.innerHTML = `<div class="pose-head"><span class="pose-name">${poseName(p,'taichi')}</span><span class="pose-sanskrit">${p.pinyin}</span></div>
+      <div class="pose-badges"><span class="pose-badge">&#9775;&#65038; Yang 24 &middot; ${p.seq === 'warm-up' ? T().warmup : '#' + p.seq}</span><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${levelName(p.level)}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
+      <div class="pose-how">${poseHow(p,'taichi')}</div>
+      <div class="pose-tip"><b>${T().tip}:</b> ${poseTip(p,'taichi')}</div>` + srcLineHTML(p);
     const chips = document.createElement('div');
     chips.className = 'pose-chips';
     p.targets.forEach((key, i) => {
@@ -1113,12 +1178,12 @@ function buildTaichi(filter = '') {
     shown++;
   }
   document.getElementById('taichi-count').textContent = q
-    ? `${shown} move${shown === 1 ? '' : 's'} match "${filter.trim()}"`
+    ? (isES() ? `${shown} movimientos coinciden con "${filter.trim()}"` : `${shown} move${shown === 1 ? '' : 's'} match "${filter.trim()}"`)
     : taichiLevel === 'All'
-      ? `Yang 24 form in order · ${TAI_CHI.length} cards · follow top to bottom for the full routine`
-      : `${shown} ${taichiLevel.toLowerCase()} moves · tap a muscle chip to see it on the body`;
+      ? (isES() ? `Forma Yang 24 en orden · ${TAI_CHI.length} tarjetas · síguela de arriba a abajo para la rutina completa` : `Yang 24 form in order · ${TAI_CHI.length} cards · follow top to bottom for the full routine`)
+      : (isES() ? `${shown} movimientos de nivel ${levelName(taichiLevel).toLowerCase()} · toca un músculo para verlo en el cuerpo` : `${shown} ${taichiLevel.toLowerCase()} moves · tap a muscle chip to see it on the body`);
   if (!taichiItems.children.length) {
-    taichiItems.innerHTML = '<div style="padding:24px;color:#8b95a1;text-align:center">No tai chi moves match your search.</div>';
+    taichiItems.innerHTML = `<div style="padding:24px;color:#8b95a1;text-align:center">${T().noTaichi}</div>`;
   }
 }
 document.getElementById('btn-taichi').addEventListener('click', () => {
@@ -1296,6 +1361,13 @@ function applyAllMorphs() {
   });
 }
 function buildTier(v) {
+  if (isES()) {
+    if (v <= 0.02) return ['Normal', '6-10 series/semana por músculo', '0.7-1g de proteína por libra de peso meta', 'el punto de partida — las ganancias llegan rápido el primer año'];
+    if (v < 0.35) return ['Atlético', '8-12 series/semana por músculo', '0.8-1g de proteína por libra de peso meta', 'unos 6-18 meses de entrenamiento constante + comer en superávit'];
+    if (v < 0.65) return ['Mamado', '12-18 series/semana por músculo', '1g de proteína por libra de peso meta', 'unos 2-4 años de sobrecarga progresiva, superávit y sueño'];
+    if (v < 0.9) return ['Fisicoculturista', '16-22 series/semana por músculo', '1-1.2g de proteína por libra de peso meta', '4+ años — aquí la genética empieza a decidir el techo'];
+    return ['Unidad Absoluta', '18-24 series/semana por músculo', '1.2g de proteína por libra de peso meta', 'territorio de escenario — años con todo al 100, sin atajos'];
+  }
   if (v <= 0.02) return ['Normal', '6-10 sets/week per muscle', '0.7-1g protein per lb of goal weight', 'the starting line — gains come fast the first year'];
   if (v < 0.35) return ['Athletic', '8-12 sets/week per muscle', '0.8-1g protein per lb of goal weight', 'roughly 6-18 months of consistent training + eating in a surplus'];
   if (v < 0.65) return ['Jacked', '12-18 sets/week per muscle', '1g protein per lb of goal weight', 'roughly 2-4 years of progressive overload, surplus, and sleep'];
@@ -1310,11 +1382,11 @@ function updateBuildPlan() {
   if (buildTarget) {
     const d = MUSCLE_DATA[buildTarget.userData.key];
     if (d && d.workouts.length) {
-      const moves = d.workouts.slice(0, 3).map(w => w.name).join(' · ');
-      html += `<br><b>${d.name} builders:</b> ${moves}`;
+      const moves = d.workouts.slice(0, 3).map(w => mvName(w, 'workouts')).join(' · ');
+      html += `<br><b>${T().builders(mName(buildTarget.userData.key, d))}</b> ${moves}`;
     }
   } else {
-    html += '<br>Tap any muscle on the body to size it up on its own.';
+    html += `<br>${T().tapSize}`;
   }
   document.getElementById('build-plan').innerHTML = html;
 }
@@ -1324,13 +1396,13 @@ function buildPick(mesh) {
   const label = document.getElementById('build-muscle-label');
   const slider = document.getElementById('build-muscle');
   if (!mesh) {
-    label.innerHTML = 'Tap a muscle<small>then size it up</small>';
+    label.innerHTML = `${T().tapMuscle}<small>${T().sizeUp}</small>`;
     slider.disabled = true; slider.value = 0;
   } else {
     selected = mesh;
     paint(mesh, SELECT_EMISSIVE, 0.55);
     const d = MUSCLE_DATA[mesh.userData.key];
-    label.innerHTML = `${d ? d.name : mesh.userData.key}<small>extra size</small>`;
+    label.innerHTML = `${d ? mName(mesh.userData.key, d) : mesh.userData.key}<small>${T().extraSize}</small>`;
     slider.disabled = false;
     slider.value = Math.round(((buildState.indiv[mesh.userData.key] || 0) / 0.65) * 100);
   }
@@ -1350,7 +1422,7 @@ function setBuildMode(on) {
   if (on) {
     if (currentLayer !== 'surface') setLayer('surface');
     const hint = document.getElementById('hint');
-    hint.textContent = 'Tap a muscle · Drag the sliders · Get huge';
+    hint.textContent = T().buildHint;
     hint.style.opacity = '1'; hintHidden = false;
     setTimeout(hideHint, 6000);
     buildPick(null);
@@ -1489,10 +1561,10 @@ const TYPE_ICON = { Muscle: '&#128170;', Stretch: '&#128582;', Workout: '&#12794
 async function runMeaning(q) {
   q = q.trim();
   if (q.length < 3) return;
-  meaningCount.textContent = meaningExtractor ? 'Searching by meaning…' : 'Loading the meaning brain (one-time download)…';
+  meaningCount.textContent = meaningExtractor ? T().meaningSearch : T().meaningLoad;
   let extractor;
   try { extractor = await loadMeaning(); }
-  catch (e) { meaningCount.textContent = 'Could not load the meaning brain — check connection and try again.'; return; }
+  catch (e) { meaningCount.textContent = T().meaningFail; return; }
   const out = await extractor(q, { pooling: 'mean', normalize: true });
   const qv = out.data, dim = MEANING_INDEX.dim, items = MEANING_INDEX.items;
   const scored = [];
@@ -1503,14 +1575,20 @@ async function runMeaning(q) {
   }
   scored.sort((a, b) => b[0] - a[0]);
   const top = scored.slice(0, 24);
-  meaningCount.textContent = `Closest in meaning to “${q}”`;
+  meaningCount.textContent = T().closest(q);
   meaningItems.innerHTML = '';
   for (const [score, i] of top) {
     const it = items[i];
     const el = document.createElement('div');
     el.className = 'list-item';
-    const sub = it.key && MUSCLE_DATA[it.key] ? MUSCLE_DATA[it.key].name : it.type;
-    el.innerHTML = `<div><div class="nm">${TYPE_ICON[it.type] || ''} ${it.name}</div><div class="rg">${it.type}${sub !== it.type ? ' · ' + sub : ''}</div></div><div class="arrow">&#8250;</div>`;
+    const sub = it.key && MUSCLE_DATA[it.key] ? mName(it.key, MUSCLE_DATA[it.key]) : T().types[it.type];
+    const dispName = it.type === 'Muscle' && it.key && MUSCLE_DATA[it.key] ? mName(it.key, MUSCLE_DATA[it.key])
+      : it.type === 'Stretch' ? (ES.stretches[it.name] && isES() ? ES.stretches[it.name].name : it.name)
+      : it.type === 'Workout' ? (ES.workouts[it.name] && isES() ? ES.workouts[it.name].name : it.name)
+      : it.type === 'Yoga' ? (ES.yoga[it.name] && isES() ? ES.yoga[it.name].name : it.name)
+      : it.type === 'Tai Chi' ? (ES.taichi[it.name] && isES() ? ES.taichi[it.name].name : it.name)
+      : it.name;
+    el.innerHTML = `<div><div class="nm">${TYPE_ICON[it.type] || ''} ${dispName}</div><div class="rg">${T().types[it.type]}${sub !== T().types[it.type] ? ' · ' + sub : ''}</div></div><div class="arrow">&#8250;</div>`;
     el.addEventListener('click', () => {
       meaningOverlay.classList.remove('open');
       if (it.type === 'Yoga') { document.getElementById('btn-poses').click(); posesSearch.value = it.name; posesSearch.dispatchEvent(new Event('input')); return; }
@@ -1538,6 +1616,95 @@ document.getElementById('btn-meaning-close').addEventListener('click', () => mea
 renderer.setAnimationLoop(renderFrame);
   }
 }
+// ---- apply language to static UI ----
+const SOURCES_EN = document.getElementById('sources-items').innerHTML;
+const SOURCES_ES = `<p>Cada estiramiento, ejercicio, pose de yoga y movimiento de tai chi en esta app fue revisado contra guías públicas del <b>NHS</b> y <b>agencias federales de salud de EE. UU.</b> (NIH, CDC, HHS). Cada elemento muestra su fuente debajo. Los pasos están escritos en nuestras propias palabras sencillas.</p>
+    <h3>Las reglas básicas (CDC / HHS / NIH)</h3>
+    <p>&bull; Actividad para fortalecer músculos <b>2 o más días por semana</b>, trabajando todos los grupos musculares principales. Una serie de <b>8&ndash;12 repeticiones</b> funciona; 2&ndash;3 series funciona mejor. Descansa los mismos músculos un día entre sesiones.</p>
+    <p>&bull; Calienta primero. Estira músculos calientes, mantén <b>10&ndash;30 segundos</b>, tirón suave &mdash; nunca dolor, nunca rebotar.</p>
+    <p>&bull; Respira normal. No bloquees tus articulaciones. Detente si sientes dolor agudo, mareo o dolor en el pecho.</p>
+    <h3>Créditos</h3>
+    <p>Contiene información de NHS England, bajo la versión actual de la Open Government Licence.</p>
+    <p>Guía de ejercicio también informada por el programa Go4Life del National Institute on Aging (NIH), las páginas de seguridad de yoga y tai chi del National Center for Complementary and Integrative Health (NIH), CDC Physical Activity Basics y las Physical Activity Guidelines for Americans de HHS. Las obras federales de EE. UU. no tienen derechos de autor; reconocimiento por cortesía. Ninguna agencia respalda esta app.</p>
+    <p>Anatomía 3D: Z-Anatomy (CC BY-SA 4.0), derivado de BodyParts3D &copy; Database Center for Life Science.</p>
+    <h3>Letra pequeña honesta</h3>
+    <p class="fine">Esta app es para educación general, no consejo médico. No diagnostica ni trata nada. Si estás embarazada, recuperándote de una lesión o cirugía, o tienes una condición del corazón, articulaciones, espalda, cuello, presión arterial u ojos, habla con tu doctor o fisioterapeuta antes de empezar &mdash; especialmente inversiones y poses avanzadas. Algunos levantamientos y poses avanzadas aquí no están cubiertos por guías del NHS/gobierno de EE. UU.; están marcados con &#9888;&#65038; y necesitan entrenamiento y progresión adecuados.</p>
+    <p class="fine">Contenido auditado en diciembre de 2026 contra las fuentes anteriores.</p>
+    <h3>Privacidad</h3>
+    <p>Esta app no recopila datos y funciona totalmente sin conexión. Lee la <a href="https://odcpartners.com/apps/privacy-policy.html" target="_blank" rel="noopener">Política de Privacidad</a>.</p>`;
+function setMenuLabel(id, icon, text) {
+  document.getElementById(id).innerHTML = `<span class="mi">${icon}</span>${text}`;
+}
+function applyLang() {
+  const t = T();
+  document.documentElement.lang = LANG;
+  document.getElementById('btn-lang').textContent = isES() ? 'EN' : 'ES';
+  setMenuLabel('btn-build', '&#128170;', t.build);
+  setMenuLabel('btn-yoga', '&#128582;', t.stretches);
+  setMenuLabel('btn-poses', '&#129496;', t.yoga);
+  setMenuLabel('btn-taichi', '&#9775;&#65038;', t.taichi);
+  setMenuLabel('btn-sources', '&#128218;', t.sources);
+  setMenuLabel('btn-meaning', '&#129504;', t.meaning);
+  document.getElementById('btn-list').innerHTML = `<span class="mi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>${t.searchMuscles}`;
+  document.getElementById('btn-front').textContent = t.front;
+  document.getElementById('btn-back').textContent = t.back;
+  document.getElementById('btn-reset').textContent = t.reset;
+  document.getElementById('btn-layer-surface').textContent = t.surface;
+  document.getElementById('btn-layer-deep').textContent = t.deep;
+  document.getElementById('btn-layer-skeleton').textContent = t.skeleton;
+  document.getElementById('hint').textContent = t.hint;
+  document.getElementById('build-title').innerHTML = `&#128170; ${t.build}`;
+  document.querySelector('.build-label').innerHTML = `${t.overall}<small>${t.wholeBody}</small>`;
+  document.querySelector('[data-preset="normal"]').textContent = t.normal;
+  document.querySelector('[data-preset="jacked"]').textContent = t.jacked;
+  document.querySelector('[data-preset="unit"]').textContent = t.unit;
+  document.querySelector('[data-preset="reset"]').textContent = t.resetAll;
+  document.getElementById('search').placeholder = t.phMuscles;
+  document.getElementById('yoga-search').placeholder = t.phStretches;
+  document.getElementById('poses-search').placeholder = t.phYoga;
+  document.getElementById('taichi-search').placeholder = t.phTaichi;
+  document.getElementById('meaning-search').placeholder = t.phMeaning;
+  document.getElementById('meaning-count').textContent = t.meaningIntro;
+  document.querySelector('#loader p').textContent = t.loading;
+  for (const sel of ['#poses-filters .pose-filter', '#taichi-filters .pose-filter']) {
+    for (const btn of document.querySelectorAll(sel)) {
+      const lv = btn.dataset.level;
+      btn.innerHTML = lv === 'All' ? t.all
+        : (lv === 'Beginner' ? '&#128994; ' : lv === 'Intermediate' ? '&#128993; ' : '&#128308; ') + levelName(lv);
+    }
+  }
+  document.querySelector('#sources-overlay .list-head div').innerHTML = `&#128218; ${t.sources}`;
+  document.getElementById('sources-items').innerHTML = isES() ? SOURCES_ES : SOURCES_EN;
+  buildPick(buildTarget);
+  if (selected) { const d = MUSCLE_DATA[selected.userData.key]; if (d) openSheet(d, selected.userData.key); }
+}
+document.getElementById('btn-lang').addEventListener('click', () => {
+  LANG = isES() ? 'en' : 'es';
+  localStorage.setItem('muscle-lang', LANG);
+  applyLang();
+});
+
+// ---- night mode: deep space starfield ----
+(function initNight() {
+  const stars = document.getElementById('stars');
+  let html = '';
+  for (let i = 0; i < 220; i++) {
+    const sz = Math.random() < 0.85 ? 1.5 : 2.6;
+    html += `<span class="star" style="left:${(Math.random()*100).toFixed(2)}%;top:${(Math.random()*100).toFixed(2)}%;width:${sz}px;height:${sz}px;--tw:${(2+Math.random()*3.5).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s"></span>`;
+  }
+  stars.innerHTML = html;
+  const btn = document.getElementById('btn-night');
+  const setNight = (on) => {
+    document.body.classList.toggle('night', on);
+    btn.innerHTML = on ? '&#9728;&#65038;' : '&#127769;';
+    localStorage.setItem('muscle-night', on ? '1' : '0');
+    wakeLoop();
+  };
+  btn.addEventListener('click', () => setNight(!document.body.classList.contains('night')));
+  if (localStorage.getItem('muscle-night') === '1') setNight(true);
+})();
+applyLang();
+
 container.addEventListener('pointerdown', wakeLoop, true);
 container.addEventListener('wheel', wakeLoop, { capture: true, passive: true });
 container.addEventListener('touchstart', wakeLoop, { capture: true, passive: true });
