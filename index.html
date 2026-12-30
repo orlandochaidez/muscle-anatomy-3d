@@ -710,7 +710,7 @@ const cloudGroup = new THREE.Group();
       vec2 p = vUv * uScale + uSeed + vec2(uTime*0.008, uTime*0.003);
       float d = fbm(p);
       float d2 = fbm(p + vec2(0.35, 0.55));
-      float cover = smoothstep(0.38, 0.72, d);
+      float cover = smoothstep(mix(0.30, 0.42, r), 0.72, d);
       float edge = smoothstep(1.0, 0.45, r);
       float a = cover * edge * uAlpha;
       if (a < 0.003) discard;
@@ -735,6 +735,20 @@ const cloudGroup = new THREE.Group();
     mesh.renderOrder = -1;
     cloudGroup.add(mesh);
   }
+  // soft contact shadow so he reads as standing ON the deck
+  const shadowMat = new THREE.ShaderMaterial({
+    vertexShader: vert, transparent: true, depthWrite: false,
+    fragmentShader: `varying vec2 vUv; void main(){
+      float r = length(vUv - 0.5) * 2.0;
+      float a = smoothstep(1.0, 0.15, r) * 0.34;
+      gl_FragColor = vec4(vec3(0.35, 0.45, 0.60), a);
+    }`
+  });
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 40), shadowMat);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = -0.028;
+  shadow.renderOrder = 0;
+  cloudGroup.add(shadow);
   scene.add(cloudGroup);
 }
 
