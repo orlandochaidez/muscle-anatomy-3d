@@ -651,6 +651,12 @@ function loadGLB(url) {
           obj.material = new THREE.MeshStandardMaterial({
             color: BASE_COLOR.clone(), roughness: 1.0, metalness: 0.0
           });
+          // external oblique + deltoid ship with inward normals (dark sheet over abs/shoulders) — flip them
+          if (obj.name === 'external_oblique' || obj.name === 'deltoid') {
+            const n = obj.geometry.attributes.normal;
+            for (let i = 0; i < n.count * 3; i++) n.array[i] *= -1;
+            n.needsUpdate = true;
+          }
           obj.userData.key = obj.name;
           muscleMeshes.push(obj);
         }
