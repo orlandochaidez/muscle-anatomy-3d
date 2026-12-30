@@ -153,7 +153,7 @@ function tintFor(name) {
 }
 
 function currentMaterial() {
-  return new THREE.MeshStandardMaterial({ color: BASE_COLOR.clone(), roughness: 1.0, metalness: 0.0 });
+  return new THREE.MeshStandardMaterial({ color: BASE_COLOR.clone(), roughness: 1.0, metalness: 0.0, side: THREE.DoubleSide });
 }
 function premiumMaterial(name) {
   return new THREE.MeshPhysicalMaterial({
@@ -165,7 +165,8 @@ function premiumMaterial(name) {
     sheen: 0.35,
     sheenColor: new THREE.Color(0xff9a7a),
     sheenRoughness: 0.6,
-    envMapIntensity: 0.12
+    envMapIntensity: 0.12,
+    side: THREE.DoubleSide
   });
 }
 
