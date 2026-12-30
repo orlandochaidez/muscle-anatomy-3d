@@ -686,6 +686,58 @@ const fill = new THREE.DirectionalLight(0xffd9c9, 0.5);
 fill.position.set(0, -2, 3);
 scene.add(fill);
 
+// ---- stratocumulus cloud deck under his feet (day mode only) ----
+// One shader plane x3 layers, fbm value noise — a few KB, no textures.
+const cloudUniforms = { uTime: { value: 0 } };
+const cloudGroup = new THREE.Group();
+{
+  const vert = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+  const frag = `
+    varying vec2 vUv; uniform float uTime; uniform float uScale; uniform float uAlpha; uniform float uSeed;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+    float noise(vec2 p){
+      vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+      return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
+    }
+    float fbm(vec2 p){
+      float v = 0.0, a = 0.55;
+      for(int i=0;i<5;i++){ v += a*noise(p); p = p*2.03 + vec2(17.3, 9.1); a *= 0.55; }
+      return v;
+    }
+    void main(){
+      vec2 c = vUv - 0.5;
+      float r = length(c) * 2.0;
+      vec2 p = vUv * uScale + uSeed + vec2(uTime*0.008, uTime*0.003);
+      float d = fbm(p);
+      float d2 = fbm(p + vec2(0.35, 0.55));
+      float cover = smoothstep(0.38, 0.72, d);
+      float edge = smoothstep(1.0, 0.45, r);
+      float a = cover * edge * uAlpha;
+      if (a < 0.003) discard;
+      vec3 lit = vec3(1.0, 0.995, 0.99);
+      vec3 shade = vec3(0.72, 0.80, 0.92);
+      vec3 col = mix(shade, lit, clamp(0.35 + (d - d2) * 2.4, 0.0, 1.0));
+      gl_FragColor = vec4(col, a);
+    }`;
+  const layers = [
+    { y: -0.035, size: 7.5, scale: 5.0, alpha: 0.92, seed: 0.0 },
+    { y: -0.10,  size: 11,  scale: 3.6, alpha: 0.75, seed: 13.7 },
+    { y: -0.18,  size: 16,  scale: 2.6, alpha: 0.55, seed: 27.3 }
+  ];
+  for (const L of layers) {
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false,
+      uniforms: { uTime: cloudUniforms.uTime, uScale: { value: L.scale }, uAlpha: { value: L.alpha }, uSeed: { value: L.seed } }
+    });
+    const mesh = new THREE.Mesh(new THREE.CircleGeometry(L.size / 2, 48), mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = L.y;
+    mesh.renderOrder = -1;
+    cloudGroup.add(mesh);
+  }
+  scene.add(cloudGroup);
+}
+
 // ---- state ----
 const muscleMeshes = [];
 let selected = null;
@@ -1506,8 +1558,13 @@ const lastCamPos = new THREE.Vector3(1e9, 0, 0);
 const lastTargetPos = new THREE.Vector3(1e9, 0, 0);
 let lastMoveT = performance.now();
 let loopPaused = false;
+let lastCloudRenderT = 0;
 function renderFrame() {
   const now = performance.now();
+  cloudUniforms.uTime.value = now / 1000;
+  const idleDay = modelLoaded && now - lastMoveT > 1200 && !document.body.classList.contains('night');
+  if (idleDay && now - lastCloudRenderT < 50) return;
+  lastCloudRenderT = now;
   const dt = Math.min(now - lastFrameT, 100);
   lastFrameT = now;
   frameEMA = frameEMA * 0.95 + dt * 0.05;
@@ -1528,7 +1585,7 @@ function renderFrame() {
     lastCamPos.copy(camera.position);
     lastTargetPos.copy(controls.target);
     lastMoveT = now;
-  } else if (modelLoaded && now - lastMoveT > 1200) {
+  } else if (modelLoaded && now - lastMoveT > 1200 && document.body.classList.contains('night')) {
     loopPaused = true;
     renderer.setAnimationLoop(null);
   }
@@ -1697,6 +1754,7 @@ document.getElementById('btn-lang').addEventListener('click', () => {
   const btn = document.getElementById('btn-night');
   const setNight = (on) => {
     document.body.classList.toggle('night', on);
+    cloudGroup.visible = !on;
     btn.innerHTML = on ? '&#9728;&#65038;' : '&#127769;';
     localStorage.setItem('muscle-night', on ? '1' : '0');
     wakeLoop();
