@@ -1341,5 +1341,168 @@ const YOGA_POSES = [
   "tip": "Same neck warnings as shoulderstand. Feet do not need to touch the floor.",
   "src": "NIH/NCCIH",
   "flag": true
+ },
+ {
+  "name": "Wind-Relieving Pose",
+  "sanskrit": "Pawanmuktasana",
+  "level": "Beginner",
+  "hold": "30-60 sec",
+  "targets": [
+   "erector_spinae",
+   "gluteus_maximus"
+  ],
+  "how": "Lie on your back and hug both knees into your chest, rocking gently side to side if that feels good. Keep your head and shoulders relaxed on the floor.",
+  "tip": "The name is honest lol. Great for a stiff lower back first thing in the morning.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Supported Bridge",
+  "sanskrit": "Setu Bandha Sarvangasana (supported)",
+  "level": "Beginner",
+  "hold": "2-5 min",
+  "targets": [
+   "gluteus_maximus",
+   "erector_spinae"
+  ],
+  "how": "Lie on your back with knees bent, lift your hips and slide a block or firm pillow under your sacrum. Arms rest by your sides, palms up. Let your weight melt into the support.",
+  "tip": "All the chest-opening of bridge with zero effort. Perfect before bed.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Melting Heart Pose",
+  "sanskrit": "Anahatasana",
+  "level": "Beginner",
+  "hold": "1-3 min",
+  "targets": [
+   "latissimus_dorsi",
+   "pectoralis_major",
+   "triceps_brachii"
+  ],
+  "how": "From all fours, walk your hands forward and let your chest melt toward the floor, hips staying over knees, forehead down or chin resting.",
+  "tip": "Puppy pose deeper. Shoulders and upper back will thank you.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Seal Pose",
+  "sanskrit": "Salamba Bhujangasana (yin)",
+  "level": "Beginner",
+  "hold": "1-3 min",
+  "targets": [
+   "rectus_abdominis",
+   "erector_spinae"
+  ],
+  "how": "Lie face down and prop up on straight arms slightly wider than shoulders, legs relaxed and apart. Let your lower back sink into a gentle backbend.",
+  "tip": "Yin version of cobra. Come down to sphinx on forearms if it is too much.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Reverse Tabletop",
+  "sanskrit": "Ardha Purvottanasana",
+  "level": "Beginner",
+  "hold": "20-30 sec",
+  "targets": [
+   "gluteus_maximus",
+   "triceps_brachii",
+   "deltoid"
+  ],
+  "how": "Sit with knees bent, feet flat, hands behind you fingers pointing forward. Press through hands and feet to lift hips until thighs are parallel to the floor, chest open.",
+  "tip": "Counterpose for all-day sitting. Keep your neck neutral, gaze up.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Half Boat Pose",
+  "sanskrit": "Ardha Navasana",
+  "level": "Intermediate",
+  "hold": "15-30 sec",
+  "targets": [
+   "rectus_abdominis",
+   "iliacus"
+  ],
+  "how": "From boat pose, lower your back and legs halfway toward the floor, arms reaching forward, lower back pressed down. Hold and breathe.",
+  "tip": "If your back arches off the floor, bend knees or come higher.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Bound Side Angle",
+  "sanskrit": "Baddha Parsvakonasana",
+  "level": "Intermediate",
+  "hold": "20-30 sec per side",
+  "targets": [
+   "rectus_femoris",
+   "pectoralis_major",
+   "external_oblique"
+  ],
+  "how": "From extended side angle, wrap your bottom arm under the front thigh and top arm behind your back to clasp hands. Chest rotates open toward the ceiling.",
+  "tip": "Strap between hands if they do not meet. Legs stay strong the whole time.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Sugarcane Pose",
+  "sanskrit": "Ardha Chandra Chapasana",
+  "level": "Intermediate",
+  "hold": "15-30 sec per side",
+  "targets": [
+   "gluteus_medius",
+   "rectus_femoris",
+   "biceps_femoris"
+  ],
+  "how": "From half moon, bend your lifted knee and reach back to hold the foot, kicking into your hand to open the chest and front of the thigh.",
+  "tip": "Half moon plus a bow. Wall behind you makes learning it way easier.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Sleeping Swan",
+  "sanskrit": "Eka Pada Rajakapotasana (yin)",
+  "level": "Intermediate",
+  "hold": "2-3 min per side",
+  "targets": [
+   "piriformis",
+   "gluteus_maximus"
+  ],
+  "how": "From all fours, bring one shin forward across the mat and extend the other leg back, then fold forward over the front leg, resting on forearms or forehead.",
+  "tip": "Yin pigeon — long hold, deep hip release. Pad the front knee.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Dragon Pose",
+  "sanskrit": "Anjaneyasana (yin)",
+  "level": "Intermediate",
+  "hold": "2-3 min per side",
+  "targets": [
+   "iliacus",
+   "psoas_major",
+   "rectus_femoris"
+  ],
+  "how": "Low lunge with the back knee down, hands inside the front foot, hips sinking forward and down. Stay and breathe into the front of the back hip.",
+  "tip": "The hip-flexor opener for desk bodies. Padding under the back knee.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Shoelace Pose",
+  "sanskrit": "Gomukhasana (legs)",
+  "level": "Intermediate",
+  "hold": "1-2 min per side",
+  "targets": [
+   "gluteus_medius",
+   "piriformis",
+   "adductor_longus"
+  ],
+  "how": "Sit and stack your knees one on top of the other, feet out to opposite sides. Sit tall, or fold forward if hips allow.",
+  "tip": "Intense outer-hip stretch. Sit on a block if knees hover high.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Reclined Hero Pose",
+  "sanskrit": "Supta Virasana",
+  "level": "Advanced",
+  "hold": "30-60 sec",
+  "targets": [
+   "rectus_femoris",
+   "tibialis_anterior"
+  ],
+  "how": "From hero pose sitting between your heels, walk your hands back and lower onto forearms, then your back if knees and lower back allow. Come up the same way.",
+  "tip": "Knees or lower back say no? Listen immediately. Block under your back makes it doable.",
+  "src": "NIH/NCCIH",
+  "flag": true
  }
 ];
