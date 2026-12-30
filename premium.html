@@ -40,6 +40,7 @@
     background: #edf1f5; color: #12314d; font-weight: 700; font-size: 16px;
   }
 </style>
+<script src="muscles-data.js?v=6"></script>
 <script type="importmap">
 {
   "imports": {
@@ -180,6 +181,8 @@ function loadGLB(url) {
       gltf.scene.traverse((obj) => {
         if (obj.isMesh) {
           obj.userData.key = obj.name;
+          const d = (typeof MUSCLE_DATA !== 'undefined') ? MUSCLE_DATA[obj.name] : null;
+          if (d && d.layer === 'deep') obj.visible = false; // surface view like live app
           obj.castShadow = true;
           obj.receiveShadow = true;
           muscleMeshes.push(obj);
