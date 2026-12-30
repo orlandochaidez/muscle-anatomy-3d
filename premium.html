@@ -182,6 +182,12 @@ function loadGLB(url) {
       gltf.scene.traverse((obj) => {
         if (obj.isMesh) {
           obj.userData.key = obj.name;
+          // these two meshes ship with inward normals (dark sheet over abs/shoulders in live app too)
+          if (obj.name === 'external_oblique' || obj.name === 'deltoid') {
+            const n = obj.geometry.attributes.normal;
+            for (let i = 0; i < n.count * 3; i++) n.array[i] *= -1;
+            n.needsUpdate = true;
+          }
           const d = (typeof MUSCLE_DATA !== 'undefined') ? MUSCLE_DATA[obj.name] : null;
           if (d && d.layer === 'deep') obj.visible = false; // surface view like live app
           obj.castShadow = true;
