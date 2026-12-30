@@ -552,7 +552,7 @@
 <script src="yoga-poses.js?v=6"></script>
 <script src="tai-chi.js?v=2"></script>
 <script src="meaning-index.js?v=4"></script>
-<script src="es-data.js?v=1"></script>
+<script src="es-data.js?v=2"></script>
 <script type="importmap">
 {
   "imports": {
@@ -619,6 +619,7 @@ const mvHow = (e, sec) => isES() && ES[sec][e.name] ? ES[sec][e.name].how : e.ho
 const poseName = (p, kind) => isES() && ES[kind][p.name] ? ES[kind][p.name].name : p.name;
 const poseHow = (p, kind) => isES() && ES[kind][p.name] ? ES[kind][p.name].how : p.how;
 const poseTip = (p, kind) => isES() && ES[kind][p.name] ? ES[kind][p.name].tip : p.tip;
+const holdText = (h) => !isES() ? h : h.replace(/sec\/side/gi,'seg/lado').replace(/sec/gi,'seg').replace(/min/gi,'min').replace(/rounds/gi,'rondas').replace(/round/gi,'ronda').replace(/each side/gi,'cada lado').replace(/per side/gi,'por lado').replace(/breaths/gi,'respiraciones').replace(/breath/gi,'respiración');
 const levelName = (l) => l === 'Beginner' ? T().beginner : l === 'Intermediate' ? T().intermediate : T().advancedL;
 const srcLineHTML = (x) => x.src
   ? `<div class="move-src">${T().checked(x.src)}</div>`
@@ -1061,7 +1062,7 @@ function buildYoga(filter = '') {
     shown += stretches.length;
   }
   document.getElementById('yoga-count').textContent = q
-    ? (isES() ? `${shown} estiramientos coinciden con "${filter.trim()}"` : `${shown} stretch${shown === 1 ? '' : 'es'} match "${filter.trim()}"`)
+    ? (isES() ? `${shown} estiramiento${shown === 1 ? '' : 's'} coincide${shown === 1 ? '' : 'n'} con "${filter.trim()}"` : `${shown} stretch${shown === 1 ? '' : 'es'} match "${filter.trim()}"`)
     : (isES() ? `${YOGA_TOTAL} estiramientos · toca un músculo para verlo en el cuerpo` : `${YOGA_TOTAL} stretches · tap a muscle to see it on the body`);
   if (!yogaItems.children.length) {
     yogaItems.innerHTML = `<div style="padding:24px;color:#8b95a1;text-align:center">${T().noStretches}</div>`;
@@ -1089,7 +1090,7 @@ function buildPoses(filter = '') {
     const card = document.createElement('div');
     card.className = 'pose-card';
     card.innerHTML = `<div class="pose-head"><span class="pose-name">${poseName(p,'yoga')}</span><span class="pose-sanskrit">${p.sanskrit}</span></div>
-      <div class="pose-badges"><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${levelName(p.level)}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
+      <div class="pose-badges"><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${levelName(p.level)}</span><span class="pose-badge hold">&#9201; ${holdText(p.hold)}</span></div>
       <div class="pose-how">${poseHow(p,'yoga')}</div>
       <div class="pose-tip"><b>${T().tip}:</b> ${poseTip(p,'yoga')}</div>` + srcLineHTML(p);
     const chips = document.createElement('div');
@@ -1113,7 +1114,7 @@ function buildPoses(filter = '') {
     shown++;
   }
   document.getElementById('poses-count').textContent = q
-    ? (isES() ? `${shown} poses coinciden con "${filter.trim()}"` : `${shown} pose${shown === 1 ? '' : 's'} match "${filter.trim()}"`)
+    ? (isES() ? `${shown} pose${shown === 1 ? '' : 's'} coincide${shown === 1 ? '' : 'n'} con "${filter.trim()}"` : `${shown} pose${shown === 1 ? '' : 's'} match "${filter.trim()}"`)
     : posesLevel === 'All'
       ? (isES() ? `${YOGA_POSES.length} poses · toca un músculo para verlo en el cuerpo` : `${YOGA_POSES.length} poses · tap a muscle chip to see it on the body`)
       : (isES() ? `${shown} poses de nivel ${levelName(posesLevel).toLowerCase()} · toca un músculo para verlo en el cuerpo` : `${shown} ${posesLevel.toLowerCase()} poses · tap a muscle chip to see it on the body`);
@@ -1154,7 +1155,7 @@ function buildTaichi(filter = '') {
     const card = document.createElement('div');
     card.className = 'pose-card';
     card.innerHTML = `<div class="pose-head"><span class="pose-name">${poseName(p,'taichi')}</span><span class="pose-sanskrit">${p.pinyin}</span></div>
-      <div class="pose-badges"><span class="pose-badge">&#9775;&#65038; Yang 24 &middot; ${p.seq === 'warm-up' ? T().warmup : '#' + p.seq}</span><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${levelName(p.level)}</span><span class="pose-badge hold">&#9201; ${p.hold}</span></div>
+      <div class="pose-badges"><span class="pose-badge">&#9775;&#65038; Yang 24 &middot; ${p.seq === 'warm-up' ? T().warmup : '#' + p.seq}</span><span class="pose-badge">${p.level === 'Beginner' ? '&#128994;' : p.level === 'Intermediate' ? '&#128993;' : '&#128308;'} ${levelName(p.level)}</span><span class="pose-badge hold">&#9201; ${holdText(p.hold)}</span></div>
       <div class="pose-how">${poseHow(p,'taichi')}</div>
       <div class="pose-tip"><b>${T().tip}:</b> ${poseTip(p,'taichi')}</div>` + srcLineHTML(p);
     const chips = document.createElement('div');
@@ -1178,7 +1179,7 @@ function buildTaichi(filter = '') {
     shown++;
   }
   document.getElementById('taichi-count').textContent = q
-    ? (isES() ? `${shown} movimientos coinciden con "${filter.trim()}"` : `${shown} move${shown === 1 ? '' : 's'} match "${filter.trim()}"`)
+    ? (isES() ? `${shown} movimiento${shown === 1 ? '' : 's'} coincide${shown === 1 ? '' : 'n'} con "${filter.trim()}"` : `${shown} move${shown === 1 ? '' : 's'} match "${filter.trim()}"`)
     : taichiLevel === 'All'
       ? (isES() ? `Forma Yang 24 en orden · ${TAI_CHI.length} tarjetas · síguela de arriba a abajo para la rutina completa` : `Yang 24 form in order · ${TAI_CHI.length} cards · follow top to bottom for the full routine`)
       : (isES() ? `${shown} movimientos de nivel ${levelName(taichiLevel).toLowerCase()} · toca un músculo para verlo en el cuerpo` : `${shown} ${taichiLevel.toLowerCase()} moves · tap a muscle chip to see it on the body`);
