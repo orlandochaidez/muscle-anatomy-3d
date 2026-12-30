@@ -33,7 +33,7 @@
     bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 10;
     color: #12314d; font-size: 12.5px; font-weight: 600; text-align: center;
     background: rgba(255,255,255,.65); padding: 6px 14px; border-radius: 999px;
-    pointer-events: none; white-space: nowrap;
+    pointer-events: none; max-width: 92vw;
   }
   #loading {
     position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
@@ -100,7 +100,7 @@ const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 const hemi = new THREE.HemisphereLight(0xffffff, 0x2a3440, 1.0);
 scene.add(hemi);
 const key = new THREE.DirectionalLight(0xffffff, 2.0);
-key.position.set(2.5, 3, 4);
+key.position.set(1.2, 4.2, 3.2);
 scene.add(key);
 const rim = new THREE.DirectionalLight(0x88aaff, 1.1);
 rim.position.set(-3, 2, -4);
@@ -122,7 +122,7 @@ key.shadow.radius = 4;
 // ---- ground shadow catcher (premium only) ----
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(8, 8),
-  new THREE.ShadowMaterial({ opacity: 0.28 })
+  new THREE.ShadowMaterial({ opacity: 0.16 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = 0.001;
@@ -149,14 +149,14 @@ function currentMaterial() {
 function premiumMaterial(name) {
   return new THREE.MeshPhysicalMaterial({
     color: tintFor(name),
-    roughness: 0.52,
+    roughness: 0.62,
     metalness: 0.0,
-    clearcoat: 0.55,            // wet sheen like the mockup
-    clearcoatRoughness: 0.45,
+    clearcoat: 0.35,            // wet sheen like the mockup
+    clearcoatRoughness: 0.55,
     sheen: 0.35,
     sheenColor: new THREE.Color(0xff9a7a),
     sheenRoughness: 0.6,
-    envMapIntensity: 0.55
+    envMapIntensity: 0.35
   });
 }
 
@@ -186,9 +186,9 @@ function loadGLB(url) {
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const ssao = new SSAOPass(scene, camera, window.innerWidth, window.innerHeight);
-ssao.kernelRadius = 0.55;
+ssao.kernelRadius = 0.28;
 ssao.minDistance = 0.0008;
-ssao.maxDistance = 0.045;
+ssao.maxDistance = 0.02;
 composer.addPass(ssao);
 composer.addPass(new OutputPass());
 
@@ -208,8 +208,8 @@ function applyMode(next) {
   scene.environment = premium ? envTex : null;
   ground.visible = premium;
   key.castShadow = premium;
-  renderer.toneMappingExposure = premium ? 1.05 : 1.15;
-  hemi.intensity = premium ? 0.55 : 1.0;
+  renderer.toneMappingExposure = premium ? 1.22 : 1.15;
+  hemi.intensity = premium ? 0.85 : 1.0;
   key.intensity = premium ? 2.4 : 2.0;
   rim.intensity = premium ? 1.5 : 1.1;
   for (const m of muscleMeshes) {
@@ -240,7 +240,7 @@ Promise.all([
   const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
   const fitHeight = (size.y / 2) / Math.tan(halfFov);
   const fitWidth = (size.x / 2) / (Math.tan(halfFov) * camera.aspect);
-  const dist = Math.max(fitHeight, fitWidth) * 1.28;
+  const dist = Math.max(fitHeight, fitWidth) * 1.42;
   camera.position.set(center.x, center.y, center.z + dist);
   controls.target.copy(center);
   controls.update();
