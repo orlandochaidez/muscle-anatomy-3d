@@ -1068,5 +1068,278 @@ const YOGA_POSES = [
   "tip": "Never force lotus — knees pay for tight hips. Half lotus or cross-legged is fine forever.",
   "src": "NIH/NCCIH",
   "flag": true
+ },
+ {
+  "name": "Hero Pose",
+  "sanskrit": "Virasana",
+  "level": "Beginner",
+  "hold": "30-60 sec",
+  "targets": [
+   "rectus_femoris",
+   "tibialis_anterior"
+  ],
+  "how": "Kneel with knees together and feet slightly wider than your hips, then sit back between your heels. Sit on a block or pillow if your knees or ankles complain. Spine tall, hands on thighs.",
+  "tip": "Great quad and ankle stretch. Knee pain means come out — no exceptions.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Thunderbolt Pose",
+  "sanskrit": "Vajrasana",
+  "level": "Beginner",
+  "hold": "1-3 min",
+  "targets": [
+   "rectus_femoris",
+   "gastrocnemius"
+  ],
+  "how": "Kneel and sit back onto your heels, tops of the feet flat on the floor, spine tall, hands resting on your thighs. Breathe slowly.",
+  "tip": "The classic after-meal sitting pose. A pillow between calves and thighs makes it friendly.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Supine Bound Angle",
+  "sanskrit": "Supta Baddha Konasana",
+  "level": "Beginner",
+  "hold": "2-5 min",
+  "targets": [
+   "adductor_longus",
+   "adductor_magnus",
+   "iliacus"
+  ],
+  "how": "Lie on your back, soles of the feet together, knees falling open. Support your knees with pillows so your hips can fully relax. Arms rest out to the sides.",
+  "tip": "Pure restoration. If your groin pulls, raise the knee supports higher.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Seated Twist",
+  "sanskrit": "Bharadvajasana",
+  "level": "Beginner",
+  "hold": "30 sec per side",
+  "targets": [
+   "external_oblique",
+   "erector_spinae"
+  ],
+  "how": "Sit with legs to one side or crossed, spine tall. Place one hand behind you and the other on your knee, then gently twist toward the back hand. Breathe into the twist.",
+  "tip": "Twist from the ribs, not by cranking your neck around.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Head-to-Knee Pose",
+  "sanskrit": "Janu Sirsasana",
+  "level": "Beginner",
+  "hold": "30-60 sec per side",
+  "targets": [
+   "biceps_femoris",
+   "erector_spinae"
+  ],
+  "how": "Sit with one leg straight and the other foot against its inner thigh. Hinge forward from the hips over the straight leg with a long spine, reaching toward your foot.",
+  "tip": "Flat back first, depth second. A strap around the foot helps.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Wide-Leg Seated Fold",
+  "sanskrit": "Upavistha Konasana",
+  "level": "Beginner",
+  "hold": "1-2 min",
+  "targets": [
+   "adductor_magnus",
+   "biceps_femoris"
+  ],
+  "how": "Sit with legs wide apart, toes pointing up, and walk your hands forward between your legs, hinging from the hips with a long spine.",
+  "tip": "Sit on a folded blanket if your lower back rounds right away.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Crocodile Pose",
+  "sanskrit": "Makarasana",
+  "level": "Beginner",
+  "hold": "2-5 min",
+  "targets": [
+   "erector_spinae",
+   "gluteus_maximus"
+  ],
+  "how": "Lie face down with legs apart, heels falling in, forehead resting on stacked hands. Let your whole back soften with each exhale.",
+  "tip": "One of the best lower-back decompressors there is. Just lie there and breathe.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Forearm Plank",
+  "sanskrit": "Phalakasana (forearm)",
+  "level": "Beginner",
+  "hold": "20-40 sec",
+  "targets": [
+   "rectus_abdominis",
+   "transversus_abdominis",
+   "deltoid"
+  ],
+  "how": "Forearms on the floor, elbows under shoulders, body in one straight line from head to heels. Squeeze glutes and brace your core like you are about to be poked in the stomach.",
+  "tip": "Drop knees to the floor to make it easier — same core work, kinder shoulders.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Upward Facing Dog",
+  "sanskrit": "Urdhva Mukha Svanasana",
+  "level": "Beginner",
+  "hold": "15-30 sec",
+  "targets": [
+   "pectoralis_major",
+   "rectus_abdominis",
+   "triceps_brachii"
+  ],
+  "how": "Lie face down, hands under shoulders, press up straightening your arms and lifting your thighs off the floor, tops of feet pressing down. Chest forward, shoulders away from ears.",
+  "tip": "Too much on the lower back? Cobra pose is the gentler cousin.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Supine Pigeon",
+  "sanskrit": "Supta Kapotasana",
+  "level": "Beginner",
+  "hold": "1-2 min per side",
+  "targets": [
+   "piriformis",
+   "gluteus_maximus"
+  ],
+  "how": "Lie on your back, cross one ankle over the opposite thigh, and gently pull that thigh toward your chest until you feel the outer hip stretch.",
+  "tip": "Figure-four lying down. Keep your head and shoulders relaxed on the floor.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Revolved Chair Pose",
+  "sanskrit": "Parivrtta Utkatasana",
+  "level": "Intermediate",
+  "hold": "20-30 sec per side",
+  "targets": [
+   "rectus_femoris",
+   "external_oblique",
+   "gluteus_maximus"
+  ],
+  "how": "From chair pose with palms together at your chest, twist and hook your elbow outside the opposite knee. Keep knees level and spine long.",
+  "tip": "Heels can lift slightly. The twist comes from your ribs, not your arms pushing.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Chaturanga",
+  "sanskrit": "Chaturanga Dandasana",
+  "level": "Intermediate",
+  "hold": "5-10 sec",
+  "targets": [
+   "pectoralis_major",
+   "triceps_brachii",
+   "rectus_abdominis"
+  ],
+  "how": "From plank, shift forward onto your toes and lower halfway down with elbows hugging your ribs, body in one straight line. Hold, then press back up or lower all the way down.",
+  "tip": "Halfway only — elbows at rib height. Knees down version builds the same strength safely.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Half Frog Pose",
+  "sanskrit": "Ardha Bhekasana",
+  "level": "Intermediate",
+  "hold": "30-60 sec per side",
+  "targets": [
+   "rectus_femoris",
+   "iliacus"
+  ],
+  "how": "Lie face down, bend one knee and reach back to hold the foot, gently drawing heel toward glute. Keep hips level and forehead resting on your other hand.",
+  "tip": "Intense quad stretch. Use a strap if you cannot reach the foot.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Revolved Head-to-Knee",
+  "sanskrit": "Parivrtta Janu Sirsasana",
+  "level": "Intermediate",
+  "hold": "30 sec per side",
+  "targets": [
+   "external_oblique",
+   "quadratus_lumborum",
+   "biceps_femoris"
+  ],
+  "how": "Sit with one leg straight and the other foot to its inner thigh. Reach the same-side arm overhead and lean over the straight leg, opening your chest toward the ceiling.",
+  "tip": "Think side bend plus twist. The top shoulder rolls back, not down.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Seated Side Bend",
+  "sanskrit": "Parsva Upavistha Konasana",
+  "level": "Intermediate",
+  "hold": "30 sec per side",
+  "targets": [
+   "quadratus_lumborum",
+   "latissimus_dorsi"
+  ],
+  "how": "Sit with legs wide, reach one arm overhead and lean toward the opposite foot, keeping both sitting bones grounded.",
+  "tip": "Lengthen first, then lean. You should feel the whole side body open.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Dolphin Push-Ups",
+  "sanskrit": "Ardha Pincha Mayurasana flow",
+  "level": "Intermediate",
+  "hold": "5-8 reps",
+  "targets": [
+   "deltoid",
+   "triceps_brachii",
+   "serratus_anterior"
+  ],
+  "how": "From dolphin pose on forearms, shift forward until your chin passes your hands, then push back. Move slow and controlled.",
+  "tip": "Builds the shoulder strength for forearm stand without being upside down.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Extended Hand-to-Big-Toe",
+  "sanskrit": "Utthita Hasta Padangusthasana",
+  "level": "Intermediate",
+  "hold": "20-30 sec per side",
+  "targets": [
+   "rectus_femoris",
+   "gluteus_medius",
+   "biceps_femoris"
+  ],
+  "how": "Stand tall, lift one knee and hold the big toe (or shin, or use a strap), then slowly extend the leg forward as far as balance allows. Standing leg strong, spine tall.",
+  "tip": "Bent knee version is still the real pose. Wall nearby = smart, not cheating.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Standing Figure-Four",
+  "sanskrit": "Eka Pada Utkatasana",
+  "level": "Intermediate",
+  "hold": "20-30 sec per side",
+  "targets": [
+   "piriformis",
+   "gluteus_maximus",
+   "rectus_femoris"
+  ],
+  "how": "Stand on one leg, cross the other ankle over the thigh, and sit back like a chair. Hands at chest or reaching forward.",
+  "tip": "Balance plus hip opener. Hold a wall until the wobble settles.",
+  "src": "NIH/NCCIH"
+ },
+ {
+  "name": "Shoulderstand",
+  "sanskrit": "Sarvangasana",
+  "level": "Advanced",
+  "hold": "1-3 min",
+  "targets": [
+   "trapezius",
+   "deltoid",
+   "rectus_abdominis"
+  ],
+  "how": "Lie on your back, lift legs and hips overhead supporting your lower back with your hands, elbows tucked in, body stacked over shoulders — weight on shoulders and upper arms, never the neck. Blankets under shoulders help.",
+  "tip": "Skip entirely with neck issues, glaucoma, or high blood pressure. Legs up the wall gives most of the benefit safely.",
+  "src": "NIH/NCCIH",
+  "flag": true
+ },
+ {
+  "name": "Plow Pose",
+  "sanskrit": "Halasana",
+  "level": "Advanced",
+  "hold": "30-60 sec",
+  "targets": [
+   "erector_spinae",
+   "biceps_femoris",
+   "trapezius"
+  ],
+  "how": "From shoulderstand, lower your feet overhead toward the floor behind you, legs straight, hands supporting your back or reaching toward your feet. Breathe slow.",
+  "tip": "Same neck warnings as shoulderstand. Feet do not need to touch the floor.",
+  "src": "NIH/NCCIH",
+  "flag": true
  }
 ];
