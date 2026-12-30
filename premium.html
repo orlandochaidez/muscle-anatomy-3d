@@ -101,13 +101,13 @@ const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 const hemi = new THREE.HemisphereLight(0xffffff, 0x2a3440, 1.0);
 scene.add(hemi);
 const key = new THREE.DirectionalLight(0xffffff, 2.0);
-key.position.set(1.2, 4.2, 3.2);
+key.position.set(1.6, 2.0, 4.6);
 scene.add(key);
 const rim = new THREE.DirectionalLight(0x88aaff, 1.1);
 rim.position.set(-3, 2, -4);
 scene.add(rim);
 const fill = new THREE.DirectionalLight(0xffd9c9, 0.5);
-fill.position.set(0, -2, 3);
+fill.position.set(-0.6, 0.7, 4.2);
 scene.add(fill);
 
 // premium key light casts the ground + self shadows
@@ -221,7 +221,7 @@ function applyMode(next) {
   key.castShadow = false;
   renderer.toneMappingExposure = premium ? 1.22 : 1.15;
   hemi.intensity = premium ? 1.05 : 1.0;
-  fill.intensity = premium ? 1.15 : 0.5;
+  fill.intensity = premium ? 1.5 : 0.5;
   key.intensity = premium ? 2.4 : 2.0;
   rim.intensity = premium ? 1.5 : 1.1;
   for (const m of muscleMeshes) {
