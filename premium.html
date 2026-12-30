@@ -120,13 +120,21 @@ key.shadow.normalBias = 0.015;
 key.shadow.radius = 4;
 
 // ---- ground shadow catcher (premium only) ----
+const blobCanvas = document.createElement('canvas');
+blobCanvas.width = blobCanvas.height = 256;
+const bctx = blobCanvas.getContext('2d');
+const grad = bctx.createRadialGradient(128,128,10,128,128,128);
+grad.addColorStop(0,'rgba(20,40,60,0.42)');
+grad.addColorStop(0.55,'rgba(20,40,60,0.18)');
+grad.addColorStop(1,'rgba(20,40,60,0)');
+bctx.fillStyle = grad; bctx.fillRect(0,0,256,256);
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(8, 8),
-  new THREE.ShadowMaterial({ opacity: 0.16 })
+  new THREE.PlaneGeometry(1.15, 0.62),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(blobCanvas), transparent: true, depthWrite: false })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = 0.001;
-ground.receiveShadow = true;
+ground.receiveShadow = false;
 scene.add(ground);
 
 // ---- materials ----
@@ -186,9 +194,9 @@ function loadGLB(url) {
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const ssao = new SSAOPass(scene, camera, window.innerWidth, window.innerHeight);
-ssao.kernelRadius = 0.28;
-ssao.minDistance = 0.0008;
-ssao.maxDistance = 0.02;
+ssao.kernelRadius = 0.16;
+ssao.minDistance = 0.0015;
+ssao.maxDistance = 0.008;
 composer.addPass(ssao);
 composer.addPass(new OutputPass());
 
@@ -207,7 +215,7 @@ function applyMode(next) {
   const premium = mode === 'premium';
   scene.environment = premium ? envTex : null;
   ground.visible = premium;
-  key.castShadow = premium;
+  key.castShadow = false;
   renderer.toneMappingExposure = premium ? 1.22 : 1.15;
   hemi.intensity = premium ? 0.85 : 1.0;
   key.intensity = premium ? 2.4 : 2.0;
@@ -216,8 +224,8 @@ function applyMode(next) {
     const old = m.material;
     m.material = premium ? premiumMaterial(m.userData.key) : currentMaterial();
     if (old) old.dispose();
-    m.castShadow = premium;
-    m.receiveShadow = premium;
+    m.castShadow = false;
+    m.receiveShadow = false;
   }
 }
 document.getElementById('btn-current').addEventListener('click', () => applyMode('current'));
@@ -240,9 +248,9 @@ Promise.all([
   const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
   const fitHeight = (size.y / 2) / Math.tan(halfFov);
   const fitWidth = (size.x / 2) / (Math.tan(halfFov) * camera.aspect);
-  const dist = Math.max(fitHeight, fitWidth) * 1.42;
+  const dist = Math.max(fitHeight, fitWidth) * 1.55;
   camera.position.set(center.x, center.y, center.z + dist);
-  controls.target.copy(center);
+  controls.target.set(center.x, center.y - size.y * 0.06, center.z);
   controls.update();
 
   applyMode('premium');
